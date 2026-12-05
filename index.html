@@ -262,6 +262,13 @@ html[lang=th] .mkp{font-size:clamp(9px,2.7vw,13px)}
 .c4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px;margin:0 auto;background:#1f6fe0;border:3px solid #1b1b1b;border-radius:14px;padding:6px;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
 .c4col{border:0;padding:0;background:none;display:grid;gap:4px;border-radius:8px}.c4.can .c4col:active{background:rgba(255,255,255,.25)}
 .c4c{aspect-ratio:1;border-radius:50%;background:#0d3a7a;display:grid;place-items:center;box-shadow:inset 2px 3px 0 rgba(0,0,0,.35)}.c4c .disc{width:92%}.c4c.last{box-shadow:0 0 0 3px #fff}
+.c4wrap{position:relative;max-width:420px;margin:0 auto}.c4wrap.over{margin-top:92px}
+.c4fig{position:absolute;top:-96px;width:36%;text-align:center;pointer-events:none;z-index:2}.c4fig.l{left:1%}.c4fig.r{right:1%}
+.c4fig .chr{width:100%;height:auto;max-height:128px;display:block;margin:0 auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.c4fig .tag{display:inline-block;position:relative;font-weight:900;padding:2px 12px;border-radius:999px;border:2px solid #1b1b1b;background:#fff;font-size:14px;margin-top:-10px;letter-spacing:.05em}
+.c4fig.win .tag{background:#ffd23f}.c4fig.lose .tag{background:#5b6472;color:#fff}
+.c4.over .c4c:not(.win) .disc{opacity:.5}.c4c.win{box-shadow:0 0 0 3px #fff,0 0 14px 4px rgba(255,255,255,.9)}
+@media (prefers-reduced-motion:no-preference){.c4c.win .disc{animation:c4w .55s ease-in-out infinite alternate}}@keyframes c4w{to{transform:scale(1.13)}}
 .disc.c1{background:#e03a2f;box-shadow:inset -3px -4px 0 rgba(0,0,0,.25),0 0 0 1.5px #1b1b1b}.disc.c2{background:#ffd23f;box-shadow:inset -3px -4px 0 rgba(0,0,0,.2),0 0 0 1.5px #1b1b1b}
 .order{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;font-weight:800}.order svg{width:64px}.order span{background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
 .order.pop{animation:pop .3s ease-out}
@@ -582,7 +589,7 @@ $('#chars').onclick=e=>{const b=e.target.closest('.chbtn');if(!b)return;MYCH=b.d
 function applyLang(){
   document.documentElement.lang=LANG;
   document.title=t('logo');
-  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
+  document.querySelectorAll('[data-i]').forEach(e=>{if(!/^\d+$/.test(e.dataset.i))e.textContent=t(e.dataset.i)});
   document.querySelectorAll('[data-h]').forEach(e=>{e.innerHTML=t(e.dataset.h)});
   document.querySelectorAll('[data-p]').forEach(e=>{e.placeholder=t(e.dataset.p)});
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
@@ -590,6 +597,7 @@ function applyLang(){
   $('#r-oppname').textContent=oppName();
   renderChars();
   board(S.curRound);
+  try{if($('#s-cards').classList.contains('on'))C.relang();if($('#s-board').classList.contains('on'))B.relang()}catch(e){}
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('dotabata-lang',LANG)}catch(e){}applyLang()});
 
@@ -1660,7 +1668,7 @@ const C=(()=>{
   });
   function shake2(){if(RM)return;const h=$('#chand');h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');setTimeout(()=>h.classList.remove('shake'),400)}
   const esc=x=>String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  return{start,act,render,setOppCh,_lastTurn:null};
+  return{start,act,render,setOppCh,_lastTurn:null,relang:()=>{if(V)render(V)}};
 })();
 
 
@@ -1676,6 +1684,7 @@ bgRoll:'ทอยลูกเต๋า',bgUndo:'เริ่มใหม่',bgR
 shHow:'แตะไพ่รูปเดียวกันที่ขอบว่าง ทีละ 2 ใบ',shPairs:'{0} คู่ / 40 คู่',shTime:'เหลือ {0} วินาที',shHint:'คำใบ้',shShuffle:'สับไพ่ใหม่แล้ว',shDone:'เคลียร์หมดแล้ว!',shTimeUp:'หมดเวลา',shOpp:'{0}: {1} คู่',
 draw2:'เสมอ',g_mancala:'แมนคาลา (หมากขุม)',g_morris:'ไนน์เมนส์มอร์ริส',g_gomoku:'โกะโมะกุ (หมากห้า)',mcHow:'แตะหลุมของคุณ (แถวล่าง) เพื่อหว่านเมล็ด ถ้าเมล็ดสุดท้ายลงยุ้งของคุณ ได้เล่นต่ออีกตา!',mcSowed:'{0} หว่านเมล็ด',mcCap:'{0} ยึดเมล็ด!',mcExtra:'{0} ได้เล่นอีกตา!',mcStore:'ยุ้ง {0}',mcRes:'คุณ {0} − {1} คู่แข่ง',mmPlace:'แตะจุดที่จะวางหมาก (เหลือในมือ {0})',mmMove:'เลือกหมาก แล้วเดินไปจุดว่างที่ติดกัน',mmFly:'เหลือ 3 ตัว บินไปจุดไหนก็ได้',mmRemove:'เลือกหมากของคู่แข่ง 1 ตัวเพื่อเอาออก',mmMill:'{0} เรียงได้ 3 ตัว!',mmTook:'{0} เอาหมากออก',mmMoved:'{0} เดินหมาก',mmLeft:'ในมือ {0} · บนกระดาน {1}',mmDrawLim:'เสมอเพราะครบจำนวนตา',gmHow:'เรียง 5 ตัวในแนวตั้ง แนวนอน หรือแนวทแยง ชนะ',g_makruk:'หมากรุกไทย',g_minishogi:'โชงิ 5×5',g_dots:'จุดกับกล่อง',g_connect4:'เรียงสี่',mkHow:'รุกจนขุนของคู่แข่งหนีไม่ได้ชนะ เบี้ยเดินถึงแถวที่ 6 จะหงายเป็นเม็ด',mkL:{K:'ขุน',M:'เม็ด',S:'โคน',N:'ม้า',R:'เรือ',P:'เบี้ย',F:'เม็ด'},chk:'รุก!',sgHow:'รุกจนคิงของคู่แข่งหนีไม่ได้ชนะ หมากที่กินได้เอามาวางเป็นของเราได้ (เลื่อนขั้นให้อัตโนมัติ)',sgHand:'หมากในมือ',sgSente:'ฝ่ายเดินก่อน',sgGote:'ฝ่ายเดินหลัง',dbHow:'ลากเส้นระหว่างจุด ถ้าปิดกล่องได้ กล่องเป็นของเราและได้เล่นต่อ!',dbScore:'{0} กล่อง',dbDrew:'{0} ลากเส้น',dbBox:'{0} ได้กล่อง!',c4How:'แตะแถวเพื่อหย่อนหมากจากด้านบน เรียง 4 ตัวในแนวตั้ง แนวนอน หรือแนวทแยง ชนะ'});
 
+let B_FORCE=false;
 const B=(()=>{
   let G=null,V=null,gid=0,U=null,SH=null;
   const esc=x=>String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -2147,6 +2156,7 @@ const B=(()=>{
   function c4Init(){G.c4=Array(42).fill(0);G.turn=0;G.last=-1;G.plies=0}
   const c4Drop=(b,c)=>{for(let r=5;r>=0;r--)if(!b[r*7+c])return r*7+c;return -1};
   function c4Win(b,i){const v=b[i],r=(i/7)|0,c=i%7;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(const s of[1,-1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&b[rr*7+cc]===v){n++;rr+=dr*s;cc+=dc*s}}if(n>=4)return true}return false}
+  function c4Line(b,i){if(i<0||!b[i])return[];const v=b[i],r=(i/7)|0,c=i%7;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const L=[i];for(const s of[1,-1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&b[rr*7+cc]===v){L.push(rr*7+cc);rr+=dr*s;cc+=dc*s}}if(L.length>=4)return L}return[]}
   function c4Act(p,a){
     if(a.type!=='drop')return false;const c=a.c|0;if(c<0||c>6)return false;const i=c4Drop(G.c4,c);if(i<0)return false;
     G.c4[i]=p+1;G.last=i;G.plies++;log('rvPlaced',S_(p));
@@ -2250,11 +2260,13 @@ const B=(()=>{
     }
     if(v.game==='connect4'){
       const can=!v.over&&v.turn===me;opInfo=`<span class="disc c${op+1}"></span>`;meInfo=`<span class="disc c${me+1}"></span>`;
-      body=`<p class="hint">${t('c4How')}</p><div class="c4${can?' can':''}">${Array.from({length:7},(_,c)=>`<button class="c4col" data-c="${c}">${Array.from({length:6},(_,r)=>{const x=v.c4[r*7+c];return `<span class="c4c${v.last===r*7+c?' last':''}">${x?`<span class="disc c${x}"></span>`:''}</span>`}).join('')}</button>`).join('')}</div>`;
+      const fin=v.over&&v.res,wl=fin&&!v.draw?c4Line(v.c4,v.last):[];
+      const fig=(i,side)=>{const md=v.draw?'normal':v.res[0]===i?'happy':'sad',tg=v.draw?t('draw2'):v.res[0]===i?'WIN':'LOSE';return `<div class="c4fig ${side} m-${md} ${v.draw?'':v.res[0]===i?'win':'lose'}">${charSVG(v.seats[i].ch,md)}<span class="tag">${esc(tg)}</span></div>`};
+      body=`${fin?'':`<p class="hint">${t('c4How')}</p>`}<div class="c4wrap${fin?' over':''}">${fin?fig(me,'l')+fig(op,'r'):''}<div class="c4${can?' can':''}${fin?' over':''}">${Array.from({length:7},(_,c)=>`<button class="c4col" data-c="${c}">${Array.from({length:6},(_,r)=>{const k=r*7+c,x=v.c4[k];return `<span class="c4c${wl.includes(k)?' win':v.last===k&&!fin?' last':''}">${x?`<span class="disc c${x}"></span>`:''}</span>`}).join('')}</button>`).join('')}</div></div>`;
     }
     $('#bopp').innerHTML=seatBox(v,op,opInfo);
     $('#bme').innerHTML=seatBox(v,me,meInfo);
-    if(v.game!=='shanghai'||!$('#shboard')||prevId!==v.id||v.over)$('#bbody').innerHTML=body;
+    if(v.game!=='shanghai'||!$('#shboard')||prevId!==v.id||v.over||B_FORCE)$('#bbody').innerHTML=body;B_FORCE=false;
     if(!v.over&&v.turn>=0&&v.game!=='shanghai')msg+=(msg?'　':'')+(v.turn===me?t('cTurnYou'):t('cTurnOf',nameOf(v,v.turn)));
     if(v.game==='shanghai'&&!v.over){const opr=v.prog[op];msg=t('shOpp',nameOf(v,op),opr.n)}
     $('#blog').textContent=msg;$('#bacts').innerHTML=acts;
@@ -2267,6 +2279,8 @@ const B=(()=>{
       const head=v.draw?t('draw2'):v.res[0]===me?t('youWin'):t('youLose');
       const sub=v.game==='dots'?t('mcRes',v.boxes.filter(x=>x===me).length,v.boxes.filter(x=>x===op).length):v.game==='mancala'?t('mcRes',v.pits[mcStore(me)],v.pits[mcStore(op)]):v.game==='reversi'?t('rvCount',...rvCnt(v.board)):v.game==='backgammon'&&v.gammon?t('bgGammon'):v.game==='shanghai'?v.res.map(i=>t('shOpp',nameOf(v,i),v.prog[i].n)).join('　'):'';
       const can=S.role!=='guest';
+      if(v.game==='connect4'){ov.classList.remove('on');$('#blog').textContent=head;$('#bacts').innerHTML=(can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`)+`<button class="btn ghost" id="bhome">${t('home')}</button>`;
+        if(ov.dataset.c4!==String(v.id)){ov.dataset.c4=String(v.id);const iw=!v.draw&&v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}return}
       ov.innerHTML=`<div class="verdict">${esc(head)}</div><p class="status" style="color:#fff">${esc(sub)}</p><div class="duo">${[me,op].map(i=>`<div class="fig2 m-${v.draw?'normal':v.res[0]===i?'happy':'sad'}">${charSVG(v.seats[i].ch,v.draw?'normal':v.res[0]===i?'happy':'sad')}<div class="cname">${esc(nameOf(v,i))}</div></div>`).join('')}</div>${can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status" style="color:#fff">${t('cWaitHost')}</p>`}<button class="btn ghost" id="bhome">${t('home')}</button>`;
       if(!ov.classList.contains('on')){ov.classList.add('on');const iw=!v.draw&&v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}
     }else ov.classList.remove('on');
@@ -2324,7 +2338,7 @@ const B=(()=>{
       render(V);
     }
   });
-  return{start,act,render,setOppCh};
+  return{start,act,render,setOppCh,relang:()=>{if(V){B_FORCE=true;render(V)}}};
 })();
 
 /* ---------- 通信（PeerJS） ---------- */
@@ -2343,32 +2357,50 @@ function bind(c){
   });
   c.on('close',()=>{if(S.conn===c&&!S.leaving){S.gen++;S.conn=null;showEnd(t('disc'))}});
 }
-function createRoom(){
+const PEER_OPT={host:'0.peerjs.com',port:443,secure:true,path:'/',pingInterval:4000};
+let PEER_TRY=0,LASTCODE='';
+function peerRetry(p,why,again){
+  if(p.__open)return false;if(p.__done||S.peer!==p)return true;p.__done=true;
+  const net=['network','server-error','socket-error','socket-closed','timeout'].includes(why);
+  if(!net)return false;
+  try{p.destroy()}catch(e){}
+  if(PEER_TRY<3){PEER_TRY++;$('#wst').textContent=t('srvRetry',PEER_TRY);setTimeout(()=>{if(S.peer===p)again(true)},1200);return true}
+  $('#wst').textContent=t('srvFail');return true;
+}
+function peerWatch(p,again){
+  p.on('open',()=>{p.__open=true;PEER_TRY=0});
+  setTimeout(()=>{if(S.peer===p&&!p.__open&&!p.__done)peerRetry(p,'timeout',again)},12000);
+}
+Object.assign(TX.ja,{srvRetry:'サーバーにつながりにくいので再接続しています（{0}/3）…',srvFail:'サーバーにつながりませんでした。Wi-Fiとモバイルデータを切り替えるか、少し時間をおいて、もう一度お試しください。'});
+Object.assign(TX.th,{srvRetry:'เชื่อมต่อเซิร์ฟเวอร์ยาก กำลังลองใหม่ ({0}/3)…',srvFail:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองสลับ Wi-Fi กับเน็ตมือถือ หรือรอสักครู่แล้วลองใหม่'});
+function createRoom(retry){
   if(!peerOK())return;
+  if(retry!==true)PEER_TRY=0;
   reset();S.role='host';S.mode=MODE;S.cgame=CGAME;S.cpuN=CCPU;S.bgame=BGAME;
-  const code=code5();
+  const code=retry===true&&LASTCODE?LASTCODE:code5();LASTCODE=code;
   show('wait');$('#w-head').textContent=t('roomCode');$('#code').textContent=code;$('#wst').textContent=t('srv');$('#b-copy').style.display='block';
-  const p=new Peer(PREFIX+code);S.peer=p;
+  const p=new Peer(PREFIX+code,PEER_OPT);S.peer=p;peerWatch(p,createRoom);
   p.on('open',()=>{$('#wst').textContent=t('waitOpp')});
   p.on('connection',c=>{
     if(S.conn){c.on('open',()=>c.close());return}
     bind(c);
     c.on('open',()=>{$('#wst').textContent=t('oppCame');if(S.mode==='cards')later(()=>C.start(),700);else if(S.mode==='board')later(()=>B.start(),700);else newMatch()});
   });
-  p.on('error',e=>{if(e.type==='unavailable-id'){p.destroy();createRoom()}else $('#wst').textContent=t('netErr',e.type)});
+  p.on('error',e=>{if(e.type==='unavailable-id'){p.destroy();createRoom()}else if(!peerRetry(p,e.type,createRoom))$('#wst').textContent=t('netErr',e.type)});
 }
-function joinRoom(){
+function joinRoom(retry){
+  if(retry!==true)PEER_TRY=0;
   const code=$('#cin').value.trim().toUpperCase();
   if(!/^[A-Z0-9]{5}$/.test(code)){$('#cin').focus();$('#cin').placeholder=t('codeErr');return}
   if(!peerOK())return;
   reset();S.role='guest';
   show('wait');$('#w-head').textContent=t('roomCode');$('#code').textContent=code;$('#wst').textContent=t('connecting');$('#b-copy').style.display='none';
-  const p=new Peer();S.peer=p;
+  const p=new Peer(PEER_OPT);S.peer=p;peerWatch(p,joinRoom);
   p.on('open',()=>{
     const c=p.connect(PREFIX+code,{reliable:true});bind(c);
     c.on('open',()=>{$('#wst').textContent=t('joined')});
   });
-  p.on('error',e=>{$('#wst').textContent=e.type==='peer-unavailable'?t('noRoom'):t('netErr',e.type)});
+  p.on('error',e=>{if(e.type==='peer-unavailable'){$('#wst').textContent=t('noRoom');return}if(!peerRetry(p,e.type,joinRoom))$('#wst').textContent=t('netErr',e.type)});
 }
 function reset(){
   S.leaving=true;
