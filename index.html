@@ -331,7 +331,7 @@ img.chr{object-fit:contain;-webkit-user-drag:none;user-select:none}.sil img{widt
       <h2 data-i="chTitle"></h2>
       <div class="chars" id="chars"></div>
     </div>
-    <div class="card">
+    <div class="card" id="modecard">
       <h2 data-i="modeTitle"></h2>
       <div class="seg" id="mode"><button data-m="mini" data-i="modeMini"></button><button data-m="cards" data-i="modeCards"></button><button data-m="board" data-i="modeBoard"></button></div>
       <div id="boardopt" hidden>
@@ -380,6 +380,18 @@ img.chr{object-fit:contain;-webkit-user-drag:none;user-select:none}.sil img{widt
     <p class="small" data-i="waitNote"></p>
   </section>
 
+  <section class="screen" id="s-lobby">
+    <div class="card">
+      <h2 data-i="lobbyTitle"></h2>
+      <div class="duo" id="l-duo"></div>
+      <p class="status" id="l-st"></p>
+    </div>
+    <div id="lobbyopt"></div>
+    <div class="card" id="l-hostbox"><button class="btn" id="b-lstart" data-i="lobbyStart"></button></div>
+    <div class="card" id="l-guestbox"><p class="status" id="l-guest"></p></div>
+    <button class="btn ghost" id="b-leave" data-i="leave"></button>
+  </section>
+
   <section class="screen" id="s-game">
     <p class="gtitle" id="gname"></p>
     <div class="arena"><div class="side"><div id="pm" class="mf"></div><span id="pmn"></span></div><b class="vs">VS</b><div class="side"><div id="po" class="mf"></div><span id="pon"></span></div></div>
@@ -422,6 +434,7 @@ img.chr{object-fit:contain;-webkit-user-drag:none;user-select:none}.sil img{widt
     <h1 id="e-head"></h1>
     <p class="lead" id="e-msg"></p>
     <button class="btn" id="b-again" data-i="again"></button>
+    <button class="btn alt tolobby" id="b-lobby" data-i="toLobby"></button>
     <p class="status" id="e-wait"></p>
     <button class="btn ghost" id="b-home" data-i="home"></button>
   </section>
@@ -597,7 +610,7 @@ function applyLang(){
   $('#r-oppname').textContent=oppName();
   renderChars();
   board(S.curRound);
-  try{if($('#s-cards').classList.contains('on'))C.relang();if($('#s-board').classList.contains('on'))B.relang()}catch(e){}
+  try{if($('#s-lobby').classList.contains('on')){lobbyHead();if(S.role==='guest')$('#l-guest').textContent=S.lsel?selText(S.lsel):t('lobbyWait')}if($('#s-cards').classList.contains('on'))C.relang();if($('#s-board').classList.contains('on'))B.relang()}catch(e){}
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('dotabata-lang',LANG)}catch(e){}applyLang()});
 
@@ -1255,6 +1268,7 @@ function onResult(m){
 function showEnd(msg){
   show('end');
   const me=meIdx(),w=S.wins||[0,0];
+  $('#b-lobby').style.display=!msg&&isOnline()?'block':'none';
   if(msg){$('#e-duo').innerHTML=duo('sad','normal');$('#e-head').textContent=t('over');$('#e-msg').textContent=msg;$('#b-again').style.display='none';$('#e-wait').textContent='';return}
   const iw=w[me]>w[1-me];SND.fx(iw?'champ':'sad');if(iw)confetti(110);$('#e-duo').innerHTML=duo(iw?'happy':'sad',iw?'sad':'happy');
   $('#e-head').textContent=iw?t('youWin'):t('youLose');
@@ -1641,7 +1655,7 @@ const C=(()=>{
       const rows=v.res.map((i,k)=>{const s=v.seats[i];const label=s.st&&s.st.startsWith('rk_')?t(s.st):t('cRankN',k+1);const extra=v.game==='poker'?' '+t('pkChips',s.chips):'';
         return `<div class="rrow">${charSVG(s.ch,k===0?'happy':k===v.res.length-1?'sad':'normal')}<span class="rl">${esc(label)}</span><span class="rn">${esc(nameOf(v,i))}${esc(extra)}</span></div>`}).join('');
       const can=S.role!=='guest';
-      ov.innerHTML=`<div class="verdict">${t('cResult')}</div><div class="rlist">${rows}</div>${can?`<button class="btn" id="cagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`}<button class="btn ghost" id="chome">${t('home')}</button>`;
+      ov.innerHTML=`<div class="verdict">${t('cResult')}</div><div class="rlist">${rows}</div>${can?`<button class="btn" id="cagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`}${lobbyBtn()}<button class="btn ghost" id="chome">${t('home')}</button>`;
       if(!ov.classList.contains('on')){ov.classList.add('on');const iw=v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}
     }else ov.classList.remove('on');
     if(!v.over&&v.turn===me&&C._lastTurn!==v.log)SND.fx('cd');C._lastTurn=v.log;
@@ -2279,9 +2293,9 @@ const B=(()=>{
       const head=v.draw?t('draw2'):v.res[0]===me?t('youWin'):t('youLose');
       const sub=v.game==='dots'?t('mcRes',v.boxes.filter(x=>x===me).length,v.boxes.filter(x=>x===op).length):v.game==='mancala'?t('mcRes',v.pits[mcStore(me)],v.pits[mcStore(op)]):v.game==='reversi'?t('rvCount',...rvCnt(v.board)):v.game==='backgammon'&&v.gammon?t('bgGammon'):v.game==='shanghai'?v.res.map(i=>t('shOpp',nameOf(v,i),v.prog[i].n)).join('　'):'';
       const can=S.role!=='guest';
-      if(v.game==='connect4'){ov.classList.remove('on');$('#blog').textContent=head;$('#bacts').innerHTML=(can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`)+`<button class="btn ghost" id="bhome">${t('home')}</button>`;
+      if(v.game==='connect4'){ov.classList.remove('on');$('#blog').textContent=head;$('#bacts').innerHTML=(can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`)+lobbyBtn()+`<button class="btn ghost" id="bhome">${t('home')}</button>`;
         if(ov.dataset.c4!==String(v.id)){ov.dataset.c4=String(v.id);const iw=!v.draw&&v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}return}
-      ov.innerHTML=`<div class="verdict">${esc(head)}</div><p class="status" style="color:#fff">${esc(sub)}</p><div class="duo">${[me,op].map(i=>`<div class="fig2 m-${v.draw?'normal':v.res[0]===i?'happy':'sad'}">${charSVG(v.seats[i].ch,v.draw?'normal':v.res[0]===i?'happy':'sad')}<div class="cname">${esc(nameOf(v,i))}</div></div>`).join('')}</div>${can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status" style="color:#fff">${t('cWaitHost')}</p>`}<button class="btn ghost" id="bhome">${t('home')}</button>`;
+      ov.innerHTML=`<div class="verdict">${esc(head)}</div><p class="status" style="color:#fff">${esc(sub)}</p><div class="duo">${[me,op].map(i=>`<div class="fig2 m-${v.draw?'normal':v.res[0]===i?'happy':'sad'}">${charSVG(v.seats[i].ch,v.draw?'normal':v.res[0]===i?'happy':'sad')}<div class="cname">${esc(nameOf(v,i))}</div></div>`).join('')}</div>${can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status" style="color:#fff">${t('cWaitHost')}</p>`}${lobbyBtn()}<button class="btn ghost" id="bhome">${t('home')}</button>`;
       if(!ov.classList.contains('on')){ov.classList.add('on');const iw=!v.draw&&v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}
     }else ov.classList.remove('on');
   }
@@ -2338,7 +2352,7 @@ const B=(()=>{
       render(V);
     }
   });
-  return{start,act,render,setOppCh,relang:()=>{if(V){B_FORCE=true;render(V)}}};
+  return{start,act,render,setOppCh,relang:()=>{if(V){B_FORCE=true;render(V)}},stop:()=>{clearInterval(shLocal.iv)}};
 })();
 
 /* ---------- 通信（PeerJS） ---------- */
@@ -2350,8 +2364,10 @@ function bind(c){
   c.on('open',()=>{try{c.send({t:'ch',ch:MYCH})}catch(e){}});
   c.on('data',d=>{
     if(!d||typeof d!=='object')return;
-    if(d.t==='ch'){if(CHARS.includes(d.ch)){S.oppCh=d.ch;C.setOppCh(d.ch);B.setOppCh(d.ch)}return}
+    if(d.t==='ch'){if(CHARS.includes(d.ch)){S.oppCh=d.ch;C.setOppCh(d.ch);B.setOppCh(d.ch);if($('#s-lobby').classList.contains('on'))lobbyHead()}return}
     if(d.t==='rx'){oppRx(!!d.g);return}
+    if(d.t==='lobby'){goLobby();return}
+    if(d.t==='sel'){S.lsel=d;if($('#s-lobby').classList.contains('on')&&S.role==='guest')$('#l-guest').textContent=selText(d);return}
     if(S.role==='host'){if(d.t==='cact'){C.act(1,d.a);return}if(d.t==='bact'){B.act(1,d.a);return}if(d.t==='res'&&d.round===S.round+1)submit(1,d.r)}
     else if(S.role==='guest'){if(d.t==='cv'){C.render(d.v);return}if(d.t==='bv'){B.render(d.v);return}if(d.t==='start')onStart(d);else if(d.t==='result')onResult(d)}
   });
@@ -2384,7 +2400,7 @@ function createRoom(retry){
   p.on('connection',c=>{
     if(S.conn){c.on('open',()=>c.close());return}
     bind(c);
-    c.on('open',()=>{$('#wst').textContent=t('oppCame');if(S.mode==='cards')later(()=>C.start(),700);else if(S.mode==='board')later(()=>B.start(),700);else newMatch()});
+    c.on('open',()=>{$('#wst').textContent=t('oppCame');later(goLobby,700)});
   });
   p.on('error',e=>{if(e.type==='unavailable-id'){p.destroy();createRoom()}else if(!peerRetry(p,e.type,createRoom))$('#wst').textContent=t('netErr',e.type)});
 }
@@ -2398,7 +2414,7 @@ function joinRoom(retry){
   const p=new Peer(PEER_OPT);S.peer=p;peerWatch(p,joinRoom);
   p.on('open',()=>{
     const c=p.connect(PREFIX+code,{reliable:true});bind(c);
-    c.on('open',()=>{$('#wst').textContent=t('joined')});
+    c.on('open',()=>{$('#wst').textContent=t('joined');later(goLobby,700)});
   });
   p.on('error',e=>{if(e.type==='peer-unavailable'){$('#wst').textContent=t('noRoom');return}if(!peerRetry(p,e.type,joinRoom))$('#wst').textContent=t('netErr',e.type)});
 }
@@ -2409,7 +2425,26 @@ function reset(){
   S={gen:S.gen+1};
   board();
 }
-function home(){reset();show('title')}
+function home(){reset();modeHome();show('title')}
+function modeHome(){const mc=$('#modecard');if(mc.parentNode.id!=='s-title')$('#s-title').insertBefore(mc,$('#b-create').closest('.card'))}
+function isOnline(){return (S.role==='host'||S.role==='guest')&&!!(S.conn&&S.conn.open)}
+function lobbyBtn(){return isOnline()?`<button class="btn alt tolobby">${t('toLobby')}</button>`:''}
+function selText(d){const mn=d.m==='cards'?t('modeCards'):d.m==='board'?t('modeBoard'):t('modeMini');let x=mn;if(d.g)x+='・'+t('g_'+d.g);if(d.m==='cards')x+='・CPU '+t('cpu'+d.c);return t('lobbySel',x)}
+function sendSel(){if(S.role==='host'&&isOnline()&&$('#s-lobby').classList.contains('on'))send({t:'sel',m:MODE,g:MODE==='cards'?CGAME:MODE==='board'?BGAME:'',c:CCPU})}
+function lobbyHead(){$('#l-duo').innerHTML=duo('happy','happy');$('#l-st').textContent=t('lobbyConn',oppName())}
+function goLobby(){
+  if(!isOnline()){home();return}
+  S.gen++;try{B.stop()}catch(e){}
+  ['#ov','#cov','#bov'].forEach(x=>{const e=$(x);if(e)e.classList.remove('on')});
+  show('lobby');SND.bgm(true);lobbyHead();
+  const host=S.role==='host';
+  $('#l-hostbox').hidden=!host;$('#l-guestbox').hidden=host;
+  if(host){$('#lobbyopt').appendChild($('#modecard'));sendSel()}
+  else $('#l-guest').textContent=S.lsel?selText(S.lsel):t('lobbyWait');
+}
+document.addEventListener('click',e=>{if(e.target.closest('.tolobby')){if(isOnline()){send({t:'lobby'});goLobby()}else home()}});
+Object.assign(TX.ja,{lobbyTitle:'ロビー',lobbyConn:'{0} とつながっています',lobbyStart:'このゲームで始める',lobbyWait:'相手がゲームを選んでいます…',lobbySel:'相手が選択中：{0}',leave:'部屋を出る',toLobby:'ロビーへ',cWaitHost:'相手が「もう一回」か「ロビーへ」を選ぶのを待っています',guestWait:'相手が「もう一回」か「ロビーへ」を選ぶのを待っています'});
+Object.assign(TX.th,{lobbyTitle:'ล็อบบี้',lobbyConn:'เชื่อมต่อกับ {0} แล้ว',lobbyStart:'เริ่มเกมนี้',lobbyWait:'คู่แข่งกำลังเลือกเกม…',lobbySel:'คู่แข่งกำลังเลือก: {0}',leave:'ออกจากห้อง',toLobby:'ไปล็อบบี้',cWaitHost:'กำลังรอคู่แข่งเลือก “เล่นอีกครั้ง” หรือ “ไปล็อบบี้”',guestWait:'กำลังรอคู่แข่งเลือก “เล่นอีกครั้ง” หรือ “ไปล็อบบี้”'});
 
 Object.assign(TX.ja,{cpu3:'3人',cCpu:'CPUの人数（友人と対戦するとき）',cCpuSolo:'CPUの人数（1人で遊ぶとき）'});
 Object.assign(TX.th,{cpu3:'3 คน',cCpu:'จำนวน CPU (เมื่อเล่นกับเพื่อน)',cCpuSolo:'จำนวน CPU (เมื่อเล่นคนเดียว)'});
@@ -2423,6 +2458,7 @@ function modeUI(){
   document.querySelectorAll('#bg2 button').forEach(b=>b.classList.toggle('on',b.dataset.g===BGAME));
   $('#cardopt').hidden=MODE!=='cards';$('#soloopt').hidden=MODE!=='cards';$('#boardopt').hidden=MODE!=='board';
   try{localStorage.setItem('dotabata-mode',JSON.stringify({mode:MODE,g:CGAME,c:CCPU,sc:SCPU,b:BGAME}))}catch(e){}
+  if(typeof sendSel==='function')sendSel();
 }
 $('#mode').onclick=e=>{const b=e.target.closest('button');if(b){MODE=b.dataset.m;modeUI()}};
 $('#cg').onclick=e=>{const b=e.target.closest('button');if(b){CGAME=b.dataset.g;modeUI()}};
@@ -2435,6 +2471,8 @@ $('#b-join').onclick=joinRoom;
 $('#cin').onkeydown=e=>{if(e.key==='Enter')joinRoom()};
 $('#b-solo').onclick=()=>{reset();S.role='solo';S.oppCh=pick(CHARS.filter(c=>c!==MYCH));if(MODE==='cards'){S.mode='cards';S.cgame=CGAME;S.cpuN=SCPU;C.start()}else if(MODE==='board'){S.mode='board';S.bgame=BGAME;B.start()}else newMatch()};
 $('#b-cancel').onclick=home;
+$('#b-leave').onclick=home;
+$('#b-lstart').onclick=()=>{if(!isOnline()||S.role!=='host')return;S.mode=MODE;S.cgame=CGAME;S.cpuN=CCPU;S.bgame=BGAME;S.gen++;if(MODE==='cards')C.start();else if(MODE==='board')B.start();else newMatch()};
 $('#b-home').onclick=home;
 $('#b-again').onclick=()=>{if(S.role==='solo'||(S.role==='host'&&S.conn&&S.conn.open))newMatch()};
 $('#b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#code').textContent);$('#b-copy').textContent=t('copied')}catch(e){$('#b-copy').textContent=t('copyFail')}setTimeout(()=>{$('#b-copy').textContent=t('copy')},2000)};
