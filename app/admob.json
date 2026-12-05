@@ -1,0 +1,7 @@
+{
+  "_説明": "AdMobに登録したら、下の4つを本物のIDに書き換えて、testをfalseにしてください。今はGoogle公式のテスト用IDです。",
+  "appId": "ca-app-pub-3940256099942544~3347511713",
+  "bannerId": "ca-app-pub-3940256099942544/6300978111",
+  "interstitialId": "ca-app-pub-3940256099942544/1033173712",
+  "test": true
+}

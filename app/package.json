@@ -1,0 +1,20 @@
+{
+  "name": "dotabata-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build-www": "node scripts/build-www.js",
+    "setup": "node scripts/build-www.js && cap add android && node scripts/patch-android.js && capacitor-assets generate --android && cap sync android",
+    "update": "node scripts/build-www.js && node scripts/patch-android.js && cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.4.2",
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.2"
+  }
+}
