@@ -19,6 +19,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Round
 .board b{color:var(--bg);font-size:20px}
 main{max-width:640px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .screen{display:none}.screen.on{display:block}
+
+.tlogo{display:flex;align-items:center;justify-content:center;margin:10px auto 0;max-width:560px}
+.tl-mid{flex:1 1 auto;min-width:0;max-width:380px;text-align:center}.tl-mid svg{width:100%;height:auto;display:block;overflow:visible}
+.tl-alt{font-family:"Kanit","Dela Gothic One",sans-serif;font-weight:600;font-size:clamp(13px,3.6vw,17px);margin-top:-2px;color:#1b1b1b;text-shadow:0 0 3px #fff,0 0 6px #fff}
+.tl-ch{flex:0 0 auto;width:clamp(60px,19vw,112px)}.tl-ch .chr{width:100%;height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}.tl-ch.r .chr{transform:scaleX(-1)}
+@media (prefers-reduced-motion:no-preference){.tlogo .tl-mid{animation:logoin .7s cubic-bezier(.3,1.6,.5,1) both}.tl-ch.l{animation:chl .6s .25s cubic-bezier(.3,1.5,.5,1) both}.tl-ch.r{animation:chr2 .6s .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes logoin{from{opacity:0;transform:scale(.4) rotate(-8deg)}}@keyframes chl{from{opacity:0;transform:translateX(-40px)}}@keyframes chr2{from{opacity:0;transform:translateX(40px)}}
+.tl-ch .chr{animation:hop .6s ease-in-out infinite alternate}.tl-ch.r .chr{animation:hopr .6s ease-in-out .3s infinite alternate}@keyframes hopr{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-8px) rotate(4deg)}}}
+h1.tag1{font-size:clamp(22px,6vw,34px);margin-top:6px}
+#s-title h1,#s-title .lead,#s-end h1,#s-end p{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 12px rgba(255,255,255,.95)}
 h1{font-family:"Dela Gothic One","Kanit",sans-serif;font-size:clamp(34px,9vw,52px);line-height:1.05;margin:18px 0 8px;text-wrap:balance}
 .lead{margin:0 0 22px;font-weight:500}
 .card{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:6px 6px 0 var(--ink)}
@@ -409,7 +419,8 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
 <div class="bar"><div class="logo" data-i="logo"></div><div class="board" id="board"></div><div class="lang"><button id="snd" class="sndbtn" aria-pressed="true">♪ ON</button><button data-l="ja">日本語</button><button data-l="th">ไทย</button></div></div>
 <main>
   <section class="screen on" id="s-title">
-    <h1 data-h="h1"></h1>
+    <div class="tlogo" id="tlogo"></div>
+    <h1 data-h="h1" class="tag1"></h1>
     <p class="lead" data-i="lead"></p>
     <div class="card">
       <h2 data-i="chTitle"></h2>
@@ -685,7 +696,17 @@ function renderChars(){
 }
 $('#chars').onclick=e=>{const b=e.target.closest('.chbtn');if(!b)return;MYCH=b.dataset.c;try{localStorage.setItem('dotabata-ch',MYCH)}catch(x){}renderChars()};
 
+function renderLogo(){
+  const el=$('#tlogo');if(!el)return;const th=LANG==='th';
+  const main=th?'ดวลป่วน':'ドタバタ',sub=th?'2 คน':'2人勝負',alt=th?'ドタバタ2人勝負':'ดวลป่วน 2 คน';
+  const fam=th?'Kanit,sans-serif':'"Dela Gothic One",sans-serif',fs=th?70:76,rot=th?'':' rotate="-7 5 -5 7"';
+  const tx=(extra)=>`<text x="190" y="86" text-anchor="middle" font-family='${fam}' font-weight="700" font-size="${fs}"${rot} ${extra}>${main}</text>`;
+  el.innerHTML=`<span class="tl-ch l">${charSVG('ganesha','happy')}</span><div class="tl-mid"><svg viewBox="0 0 380 150" role="img" aria-label="${main} ${sub}"><defs><linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff58a"/><stop offset=".5" stop-color="#ffc21f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>
+  ${tx('fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"')}${tx('fill="url(#lgG)" stroke="#1b1b1b" stroke-width="9" stroke-linejoin="round" paint-order="stroke"')}
+  <g transform="rotate(-3 190 120)"><path d="M78 98 H302 L292 120 L302 142 H78 L88 120Z" fill="#e0323f" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/><text x="190" y="132" text-anchor="middle" font-family='${fam}' font-weight="700" font-size="30" fill="#fff" stroke="#1b1b1b" stroke-width="5" paint-order="stroke" stroke-linejoin="round" letter-spacing="2">${sub}</text></g></svg><div class="tl-alt">${alt}</div></div><span class="tl-ch r">${charSVG('raijin','happy')}</span>`;
+}
 function applyLang(){
+  try{renderLogo()}catch(e){}
   document.documentElement.lang=LANG;
   document.title=t('logo');
   document.querySelectorAll('[data-i]').forEach(e=>{if(!/^\d+$/.test(e.dataset.i))e.textContent=t(e.dataset.i)});
