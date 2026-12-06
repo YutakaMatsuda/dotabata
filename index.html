@@ -396,6 +396,11 @@ img.chr{object-fit:contain;-webkit-user-drag:none;user-select:none}.sil img{widt
 .c4{background:linear-gradient(180deg,#3d86f0,#1f5fd0);box-shadow:6px 6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35)}
 .c4c{background:radial-gradient(circle at 50% 40%,#0a2f66,#0d3a7a)}
 .shb{background:radial-gradient(ellipse at center,#33975f,#1f6b43);box-shadow:inset 0 0 0 6px #5e3519,inset 0 0 0 9px #2b1708,6px 6px 0 rgba(0,0,0,.35)}
+
+img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.mole img.spr{width:124%;max-width:none;height:118%;margin-left:-12%;margin-top:-18%;object-fit:contain;object-position:center bottom}
+.order img.spr{width:64px}.tuk img.spr{width:70%}.tob img.spr{width:62%}.oni img.spr{filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.fish img.spr{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 </style>
 </head>
 <body>
@@ -978,7 +983,7 @@ function gHold(st,rng,done){
 function gMole(st,rng,done){
   const ev=Array.from({length:14},(_,k)=>({at:400+k*650,pos:Math.floor(rng()*9)}));
   st.classList.add('field');
-  st.innerHTML=`<div class="sub" id="mn">${t('f_hit',0)}</div><div class="grid g3 moles" id="mg">${`<button class="hole"><span class="mole"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="58" rx="30" ry="26" fill="#9b6a43" stroke="#1b1b1b" stroke-width="3"/><ellipse cx="40" cy="64" rx="17" ry="14" fill="#e6c49a"/><circle cx="31" cy="50" r="4" fill="#1b1b1b"/><circle cx="49" cy="50" r="4" fill="#1b1b1b"/><circle cx="32" cy="49" r="1.3" fill="#fff"/><circle cx="50" cy="49" r="1.3" fill="#fff"/><ellipse cx="40" cy="58" rx="6" ry="4.5" fill="#ff8fa8" stroke="#1b1b1b" stroke-width="2"/><path d="M22 58 l-10 -2 M22 62 l-10 2 M58 58 l10 -2 M58 62 l10 2" stroke="#1b1b1b" stroke-width="1.5"/><path d="M28 34 l2 -12 4 10 4 -12 4 12 4 -10 2 12" fill="#f2b705" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`.repeat(9)}</div>`;
+  st.innerHTML=`<div class="sub" id="mn">${t('f_hit',0)}</div><div class="grid g3 moles" id="mg">${`<button class="hole"><span class="mole"><img class="spr" src="img/obj/mole.webp" alt="" draggable="false"></span></button>`.repeat(9)}</div>`;
   const mn=$('#mn'),holes=[...document.querySelectorAll('#mg .hole')],tm=[];let n=0;
   ev.forEach(e=>{tm.push(setTimeout(()=>{SND.fx('pop');holes[e.pos].classList.remove('bonk');holes[e.pos].classList.add('up');tm.push(setTimeout(()=>holes[e.pos].classList.remove('up'),700))},e.at))});
   $('#mg').onpointerdown=e=>{const h=e.target.closest('.hole');if(h&&h.classList.contains('up')){h.classList.remove('up');h.classList.add('bonk');n++;rx(true);mn.textContent=t('f_hit',n)}};
@@ -1054,15 +1059,7 @@ g_senko:'ดอกไม้ไฟเส้นเล็ก',d_senko:'กดค้
 f_pt:'{0} คะแนน',f_tuk:'หลบได้ {0}',f_senko0:'ตก (0)'});
 
 const NETA=['#d62839','#ff8a4c','#ff9f6b','#ffd23f','#f1ede4'];
-function sushiSVG(k){
-  let top=`<rect x="8" y="12" width="64" height="20" rx="9" fill="${NETA[k]}" stroke="#1b1b1b" stroke-width="2.5"/>`;
-  if(k===0)top+=`<path d="M18 22 q10 -6 20 0 t20 0" stroke="#a51d2d" stroke-width="2" fill="none"/>`;
-  if(k===1)top+=`<path d="M20 15 l6 14 M32 14 l6 15 M44 14 l6 15 M56 15 l6 12" stroke="#fff" stroke-width="2.5" opacity=".85"/>`;
-  if(k===2)top+=`<path d="M20 15 v14 M32 15 v14 M44 15 v14 M56 15 v14" stroke="#fff" stroke-width="3"/><path d="M71 20 l9 -9 l2 14z" fill="#e0402a" stroke="#1b1b1b" stroke-width="2"/>`;
-  if(k===3)top+=`<rect x="33" y="10" width="13" height="32" fill="#1f3a2a" stroke="#1b1b1b" stroke-width="2"/>`;
-  if(k===4)top+=`<path d="M16 19 h48 M16 25 h48" stroke="#cfc8b8" stroke-width="2"/>`;
-  return `<svg viewBox="0 0 84 56"><ellipse cx="42" cy="48" rx="38" ry="7" fill="#fff" stroke="#1b1b1b" stroke-width="2.5"/><rect x="12" y="24" width="58" height="19" rx="8" fill="#fffdf6" stroke="#1b1b1b" stroke-width="2.5"/>${top}</svg>`;
-}
+function sushiSVG(k){return `<img class="spr" src="img/obj/sushi_${k}.webp" alt="" draggable="false">`}
 function gSushi(st,rng,done){
   const N=18,tg=[];for(let s=0;s<3;s++){let x;do{x=Math.floor(rng()*5)}while(s&&x===tg[s-1]);tg.push(x)}
   const seq=Array.from({length:N},(_,i)=>rng()<.42?tg[Math.floor(i/6)]:Math.floor(rng()*5));
@@ -1085,11 +1082,7 @@ function gJanken(st,rng,done){
   quiz(st,Array.from({length:10},()=>{const h=H[Math.floor(rng()*3)],m=['win','lose','draw'][Math.floor(rng()*3)],a=m==='win'?WIN[h]:m==='lose'?LOSE[h]:h;
     return{label:t('jkQ'),html:`<div class="jk"><div class="jkh">${HAND[h]}</div><div class="jkm m${m}">${t('jk_'+m)}</div></div>`,opts:H.map((x,i)=>`<span class="hi">${HAND[x]}</span><small>${names[i]}</small>`),ans:H.indexOf(a)}}),done);
 }
-function darumaSVG(look){
-  return `<svg viewBox="0 0 80 84"><ellipse cx="40" cy="46" rx="31" ry="34" fill="#d62839" stroke="#1b1b1b" stroke-width="3"/>`+(look
-    ?`<ellipse cx="40" cy="38" rx="19" ry="16" fill="#fff4e0" stroke="#1b1b1b" stroke-width="2"/><circle cx="33" cy="37" r="4.5" fill="#1b1b1b"/><circle cx="47" cy="37" r="4.5" fill="#1b1b1b"/><path d="M25 28 l10 4 M55 28 l-10 4" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/><path d="M33 47 q7 -5 14 0" stroke="#1b1b1b" stroke-width="2.5" fill="none"/><path d="M28 62 q12 8 24 0" stroke="#f2b705" stroke-width="4" fill="none"/>`
-    :`<path d="M18 58 q22 -16 44 0" stroke="#f2b705" stroke-width="4" fill="none"/><circle cx="40" cy="40" r="11" fill="none" stroke="#f2b705" stroke-width="3"/><path d="M40 31 v18 M31 40 h18" stroke="#f2b705" stroke-width="3"/>`)+`</svg>`;
-}
+function darumaSVG(look){return look?`<img class="spr" src="img/obj/daruma_front.webp" alt="" draggable="false">`:`<img class="spr" src="img/obj/daruma_back.webp" alt="" draggable="false">`}
 function gDaruma(st,rng,done){
   const GOAL=40,LIMIT=20000,sch=[];let tt=700;while(tt<LIMIT){const a=1300+rng()*1700,l=1000+rng()*500;sch.push([tt,tt+a,tt+a+l]);tt+=a+l}
   st.innerHTML=`<div class="oni" id="dn">${darumaSVG(false)}</div><div class="chant" id="dc"></div><div class="track"><div class="goal"></div><div class="runner" id="dr">${charSVG(MYCH,'normal')}</div></div><div class="sub" id="ds">0 / ${GOAL}</div><div class="hint">${t('drHint')}</div>`;
@@ -1115,13 +1108,13 @@ function gBalloon(st,rng,done){
     if(e.target.closest('#bpump')){size++;SND.fx('tap');if(size>TH[b]){busy=true;rx(false);bl.classList.add('pop');setTimeout(next,650)}draw()}};
   draw();
 }
-const FISH=`<svg viewBox="0 0 60 36"><path d="M42 18 l15 -12 v24z" fill="currentColor" stroke="#1b1b1b" stroke-width="2"/><ellipse cx="24" cy="18" rx="21" ry="13" fill="currentColor" stroke="#1b1b1b" stroke-width="2.5"/><circle cx="11" cy="15" r="3.5" fill="#fff"/><circle cx="11" cy="15" r="1.8" fill="#1b1b1b"/></svg>`;
+const FISH=`<img class="spr" src="img/obj/fish_red.webp" alt="" draggable="false">`,FISH_B=`<img class="spr" src="img/obj/fish_black.webp" alt="" draggable="false">`;
 function gKingyo(st,rng,done){
   const LIMIT=12000,MAXMISS=4;
   st.innerHTML=`<div class="sub" id="kn"></div><div class="pond" id="kp"></div>`;
   const kp=$('#kp'),kn=$('#kn'),t0=performance.now(),fish=[];let n=0,miss=0,end=false,raf=0;
   const spawn=()=>{const f={x0:15+rng()*70,y0:18+rng()*64,ax:8+rng()*14,ay:6+rng()*12,w:.0008+rng()*.0012,ph:rng()*6.28,el:document.createElement('button')};
-    f.el.className='fish'+(rng()<.25?' blk':'');f.el.innerHTML=FISH;kp.appendChild(f.el);fish.push(f)};
+    {const bk=rng()<.25;f.el.className='fish'+(bk?' blk':'');f.el.innerHTML=bk?FISH_B:FISH}kp.appendChild(f.el);fish.push(f)};
   for(let i=0;i<6;i++)spawn();
   const hud=()=>{kn.textContent=t('f_hit',n)+'　'+t('kgPoi')+' '+'●'.repeat(MAXMISS-miss)+'○'.repeat(miss)};hud();
   const fin=()=>{if(end)return;end=true;cancelAnimationFrame(raf);st.onpointerdown=null;done({n})};
@@ -1135,10 +1128,8 @@ function gKingyo(st,rng,done){
     else if(e.target.closest('#kp')){miss++;rx(false);if(miss>=MAXMISS){kp.classList.add('torn');fin()}}
     hud()};
 }
-const TUK=`<svg viewBox="0 0 60 60"><rect x="8" y="16" width="44" height="34" rx="8" fill="#13a89e" stroke="#1b1b1b" stroke-width="3"/><rect x="5" y="7" width="50" height="13" rx="5" fill="#ffd23f" stroke="#1b1b1b" stroke-width="3"/><rect x="16" y="24" width="28" height="12" rx="3" fill="#cfeaff" stroke="#1b1b1b" stroke-width="2"/><circle cx="14" cy="51" r="6" fill="#1b1b1b"/><circle cx="46" cy="51" r="6" fill="#1b1b1b"/><circle cx="30" cy="44" r="3" fill="#fff6a0" stroke="#1b1b1b"/></svg>`;
-const OBS=[`<svg viewBox="0 0 40 40"><path d="M20 3 L32 33 H8Z" fill="#ff7a1a" stroke="#1b1b1b" stroke-width="2.5"/><path d="M14 21 h12" stroke="#fff" stroke-width="4"/><rect x="4" y="32" width="32" height="6" rx="2" fill="#555" stroke="#1b1b1b" stroke-width="2"/></svg>`,
-  `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="24" rx="17" ry="11" fill="#3a2a22" stroke="#1b1b1b" stroke-width="2.5"/><ellipse cx="20" cy="22" rx="11" ry="6" fill="#1b1b1b"/></svg>`,
-  `<svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="28" rx="3" fill="#c8964f" stroke="#1b1b1b" stroke-width="2.5"/><path d="M5 7 L35 35 M35 7 L5 35" stroke="#7a4a2a" stroke-width="3"/></svg>`];
+const TUK=`<img class="spr" src="img/obj/tuk.webp" alt="" draggable="false">`;
+const OBS=[`<img class="spr" src="img/obj/obs_0.webp" alt="" draggable="false">`,`<img class="spr" src="img/obj/obs_1.webp" alt="" draggable="false">`,`<img class="spr" src="img/obj/obs_2.webp" alt="" draggable="false">`];
 function gTuktuk(st,rng,done){
   const N=30,obs=[];let tt=900;for(let i=0;i<N;i++){obs.push({at:tt,lane:Math.floor(rng()*3),k:Math.floor(rng()*3),tr:Math.max(950,1700-i*25),el:null,done:false});tt+=Math.max(430,950-i*17)+rng()*260}
   st.innerHTML=`<div class="sub" id="tn">0 / ${N}</div><div class="road" id="rd"><div class="tuk" id="tk">${TUK}</div></div><div class="row2"><button class="btn" id="tl">◀</button><button class="btn" id="tr">▶</button></div>`;
