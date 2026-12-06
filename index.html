@@ -359,6 +359,43 @@ img.chr{object-fit:contain;-webkit-user-drag:none;user-select:none}.sil img{widt
 .row{display:flex;justify-content:space-between;gap:10px;font-size:18px;font-weight:800;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.25)}
 .row span:last-child{white-space:nowrap;text-align:right}
 @media (prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}}
+
+/* ===== 盤と駒の質感 ===== */
+:root{--grain:repeating-linear-gradient(91deg,rgba(90,52,20,.07) 0 1px,transparent 1px 4px,rgba(255,255,255,.05) 4px 5px,transparent 5px 9px);
+--woodL:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.06)),var(--grain),linear-gradient(95deg,#e9c27a,#dcae62 30%,#e8c47f 55%,#d6a65a 80%,#e4bc72);
+--woodD:linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.15)),var(--grain),linear-gradient(95deg,#7a4a26,#5e3519 35%,#7d4c28 60%,#5a3217);
+--felt:radial-gradient(ellipse at 50% 40%,#3aa56b,#25784a 75%,#1d6640)}
+.disc.d1{background:radial-gradient(circle at 35% 30%,#6a6a6a,#1d1d1d 45%,#000 75%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 1px #000}
+.disc.d2{background:radial-gradient(circle at 35% 30%,#fff,#f1f0ea 45%,#cfcdc2 85%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 1.5px #1b1b1b}
+.disc.c1{background:radial-gradient(circle at 35% 30%,#ff8a7a,#e03a2f 45%,#a91f17 85%);box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 0 1.5px #1b1b1b}
+.disc.c2{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#d9a200 85%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 1.5px #1b1b1b}
+.rv{background:var(--woodD);border-color:#2b1708;padding:8px;gap:2px;grid-template-rows:repeat(8,minmax(0,1fr))}
+.rc{background:var(--felt);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.rc.last{background:radial-gradient(ellipse at 50% 40%,#52c483,#2f9a5f 75%)}
+.bgb{background:var(--woodD)}
+.bgb .row{background:var(--woodL);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.bpt.a .tri{background:linear-gradient(#d84a3f,#9e2620)}.bpt.b .tri{background:linear-gradient(#3d86b0,#21516e)}
+.ck.m{background:radial-gradient(circle at 35% 30%,#fff,#f3e9cf 50%,#d6c39a)}.ck.o{background:radial-gradient(circle at 35% 30%,#c4544a,#7a2420 55%,#4e1410)}
+.ck{box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.barc,.ot,.ob,.mstore{background:var(--woodD)}.mstore{box-shadow:inset 0 3px 8px rgba(0,0,0,.55)}.mstore.mine{background:radial-gradient(ellipse,#3aa56b,#1f6b43)}
+.mc{background:var(--woodL);border-color:#5a341c}
+.mpit{background:radial-gradient(circle at 50% 55%,#6e4426,#4a2a14 70%);box-shadow:inset 0 4px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.35)}
+.mpit.last{background:radial-gradient(circle at 50% 55%,#8a5a33,#5e3519 70%)}
+.mm{filter:drop-shadow(6px 6px 0 rgba(0,0,0,.35))}.mm rect{fill:#e2b56d}.mm line{stroke:#6b4120}
+.mm .s1 .pc2{fill:#1b1b1b}.mm .s2 .pc2{fill:#fbfbf4}
+.gm{background:var(--woodL);border-color:#5a341c}
+.gc .disc{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 0 1px #000}.gc .disc.d2{box-shadow:0 2px 0 rgba(0,0,0,.3),0 0 0 1px #6b6b6b}
+.chess{border-color:#2b1708;border-width:6px;background:var(--woodD)}
+.sq{background:var(--woodL)}
+.chess.n8 .sq.dk{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.08)),var(--grain),linear-gradient(95deg,#b67d3c,#a56d30 40%,#b98242 70%,#a26a2d)}
+.chess.n5 .sq{background:var(--woodL);box-shadow:inset 0 0 0 1px rgba(80,45,15,.7)}
+.mkp{box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.18)}
+.mkp.om{background:radial-gradient(circle at 40% 30%,#fff,#f6ead0 55%,#d9c49a)}.mkp.ot{background:radial-gradient(circle at 40% 30%,#b4483f,#7a2420 55%,#4e1410)}
+.sgp{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,.05)),repeating-linear-gradient(4deg,rgba(120,70,20,.08) 0 2px,transparent 2px 6px),linear-gradient(#f5dca5,#dcb46c);filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.hp{background:linear-gradient(#f7e3b5,#dcb46c)}
+.c4{background:linear-gradient(180deg,#3d86f0,#1f5fd0);box-shadow:6px 6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35)}
+.c4c{background:radial-gradient(circle at 50% 40%,#0a2f66,#0d3a7a)}
+.shb{background:radial-gradient(ellipse at center,#33975f,#1f6b43);box-shadow:inset 0 0 0 6px #5e3519,inset 0 0 0 9px #2b1708,6px 6px 0 rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
