@@ -203,7 +203,13 @@ h1,.lead,.gtitle,.status,.small,#e-wait{text-shadow:0 0 6px #fff,0 0 2px #fff}
 .pc{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:66px;background:#fff;border:2px solid var(--ink);border-radius:7px;color:#1b1b1b;font-weight:800;font-size:18px;line-height:1;box-shadow:1px 2px 0 rgba(0,0,0,.35);font-family:"M PLUS Rounded 1c",system-ui,sans-serif}
 .pc b{font-size:1em}.pc i{font-style:normal;font-size:1.1em}
 .pc.red{color:#d62839}.pc.jk{background:linear-gradient(135deg,#fff3b0,#ffd0e0);font-size:9px}.pc.jk i{font-size:22px;color:#7b4fb0}
-.pc.back{background:repeating-linear-gradient(45deg,#c8332f 0 6px,#a82622 6px 12px);box-shadow:inset 0 0 0 3px #f2b705,1px 2px 0 rgba(0,0,0,.35)}
+.pc.back{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 84'%3E%3Cdefs%3E%3Cpattern id='p' width='10' height='10' patternUnits='userSpaceOnUse'%3E%3Crect width='10' height='10' fill='%23b3242a'/%3E%3Cpath d='M5 0.8L9.2 5L5 9.2L0.8 5Z' fill='none' stroke='%23f2c14e' stroke-width='1'/%3E%3Ccircle cx='5' cy='5' r='1.3' fill='%23f2c14e'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='60' height='84' fill='url%28%23p%29'/%3E%3Crect x='3' y='3' width='54' height='78' rx='4' fill='none' stroke='%23f2c14e' stroke-width='2'/%3E%3Ccircle cx='30' cy='42' r='13' fill='%238e1b20' stroke='%23f2c14e' stroke-width='2'/%3E%3Cg fill='%23f2c14e'%3E%3Cpath d='M30 31c3 4 3 8 0 11c-3-3-3-7 0-11z'/%3E%3Cpath d='M30 53c3-4 3-8 0-11c-3 3-3 7 0 11z'/%3E%3Cpath d='M19 42c4-3 8-3 11 0c-3 3-7 3-11 0z'/%3E%3Cpath d='M41 42c-4-3-8-3-11 0c3 3 7 3 11 0z'/%3E%3C/g%3E%3Ccircle cx='30' cy='42' r='2.5' fill='%23fff3c4'/%3E%3C/svg%3E") center/100% 100% no-repeat,#b3242a;box-shadow:1px 2px 0 rgba(0,0,0,.35)}
+#s-cards[data-g=daifugo] .pc.back{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 84'%3E%3Cdefs%3E%3Cpattern id='w' width='12' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='12' height='6' fill='%2322386b'/%3E%3Cg fill='none' stroke='%23b9d3f5' stroke-width='.8'%3E%3Ccircle cx='6' cy='6' r='5.5'/%3E%3Ccircle cx='6' cy='6' r='3.5'/%3E%3Ccircle cx='6' cy='6' r='1.5'/%3E%3Ccircle cx='0' cy='3' r='5.5'/%3E%3Ccircle cx='12' cy='3' r='5.5'/%3E%3C/g%3E%3C/pattern%3E%3C/defs%3E%3Crect width='60' height='84' fill='url%28%23w%29'/%3E%3Crect x='3' y='3' width='54' height='78' rx='4' fill='none' stroke='%23e9c46a' stroke-width='2'/%3E%3Ccircle cx='30' cy='42' r='12' fill='%23c8332f' stroke='%23e9c46a' stroke-width='2'/%3E%3Ccircle cx='30' cy='42' r='6' fill='%23fff' opacity='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat,#22386b}
+.pc.face{justify-content:flex-start;align-items:stretch;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#fff7df 100%)}.pc.face.red{background:linear-gradient(180deg,#fff 0%,#ffe6e6 100%)}
+.pc.face b,.pc.face i{position:absolute;left:3px;z-index:2;font-size:.72em;text-shadow:0 0 2px #fff,0 0 2px #fff}.pc.face b{top:3px}.pc.face i{top:calc(3px + .8em);font-size:.7em}
+.pc.face img{position:absolute;left:50%;bottom:-6%;width:96%;height:auto;transform:translateX(-46%);pointer-events:none}
+.pc.face::after{content:'';position:absolute;inset:2px;border:1.5px solid rgba(201,154,46,.8);border-radius:5px;pointer-events:none;z-index:3}
+.pc.jk{background:linear-gradient(135deg,#fff3b0,#ffd0e0 50%,#c9e7ff)}
 .pc.slot{background:rgba(255,255,255,.15);border:2px dashed rgba(255,255,255,.5);box-shadow:none}
 .pc.sm{width:30px;height:42px;font-size:12px}
 .field .pc{width:52px;height:74px;font-size:20px}
@@ -1338,6 +1344,7 @@ hn0:'ไฮการ์ด',hn1:'วันแพร์',hn2:'ทูแพร์'
 const C=(()=>{
   const SU=['S','H','D','C'],SUC={S:'♠︎',H:'♥︎',D:'♦︎',C:'♣︎'},RL={11:'J',12:'Q',13:'K',14:'A',15:'2'};
   const R=c=>+c.slice(1),Su=c=>c[0],isJ=c=>c==='X16';
+  const FACE={11:['hanuman','fujin','okuninushi','yak'],12:['kinnari','amaterasu','tsukuyomi','naga'],13:['raijin','ganesha','susanoo','garuda']};
   const mkDeck=j=>{const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push(s+r);if(j)d.push('X16');return shuffle(d)};
   const lab=c=>isJ(c)?'JK':(RL[R(c)]||String(R(c)));
   const sortDf=(h,rev)=>h.slice().sort((a,b)=>(rev?R(b)-R(a):R(a)-R(b))||SU.indexOf(Su(a))-SU.indexOf(Su(b)));
@@ -1346,8 +1353,8 @@ const C=(()=>{
   const cardHTML=(c,cls='')=>{
     if(c==null)return `<span class="pc back ${cls}"></span>`;
     if(isJ(c))return `<span class="pc jk ${cls}" data-c="${c}"><b>JOKER</b><i>★</i></span>`;
-    const red=Su(c)==='H'||Su(c)==='D';
-    return `<span class="pc ${red?'red':''} ${cls}" data-c="${c}"><b>${lab(c)}</b><i>${SUC[Su(c)]}</i></span>`;
+    const red=Su(c)==='H'||Su(c)==='D',fc=R(c)>=11&&R(c)<=13?FACE[R(c)][SU.indexOf(Su(c))]:'';
+    return `<span class="pc ${red?'red':''}${fc?' face':''} ${cls}" data-c="${c}"><b>${lab(c)}</b><i>${SUC[Su(c)]}</i>${fc?`<img src="img/chars/${fc}_normal.webp" alt="" draggable="false">`:''}</span>`;
   };
   let G=null,V=null,sel=new Set(),gid=0;
 
@@ -1639,7 +1646,8 @@ const C=(()=>{
   }
   function render(v){
     if(!v||!v.seats)return;V=v;
-    if(!$('#s-cards').classList.contains('on')){show('cards');setScene('thai');sel.clear()}
+    if(!$('#s-cards').classList.contains('on')){show('cards');sel.clear()}
+    setScene(v.game==='daifugo'?'japan':'thai');$('#s-cards').dataset.g=v.game;
     const me=v.me,n=v.seats.length,mySeat=v.seats[me];
     $('#cname').textContent=t('g_'+v.game);
     // 相手の席
