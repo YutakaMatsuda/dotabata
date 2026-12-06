@@ -88,6 +88,38 @@ input{font:inherit;font-size:22px;font-weight:800;letter-spacing:.3em;text-trans
 @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-10px) rotate(-4deg)}}
 @keyframes sob{0%,100%{transform:translateY(4px) rotate(3deg)}50%{transform:translateY(6px) rotate(-3deg)}}}
 .m-sad .chr{filter:saturate(.65)}
+.chw{position:relative;display:inline-block;line-height:0}
+.cfx{position:absolute;inset:0;pointer-events:none;line-height:1}
+.cfx i{position:absolute;left:50%;top:40%;font-style:normal;color:#ffc400;font-size:18px;text-shadow:0 0 2px #1b1b1b;opacity:0}
+.cfx.sad i{left:72%;top:22%;font-size:15px;text-shadow:none}
+.cfx.sad b{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:22px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.chr{transform-origin:50% 92%}
+.m-normal .chr,.chbtn .chr,.seat .chr{animation:breath 2.8s ease-in-out infinite}
+.chbtn.on .chr{animation:hop .5s ease-in-out infinite alternate}
+@keyframes breath{50%{transform:scale(1.04,.97)}}
+.mf.m-happy .chr,.fig2.m-happy .chr{animation:rxin .4s cubic-bezier(.3,1.7,.5,1),hop .45s ease-in-out .4s infinite alternate}
+.mf.m-sad .chr,.fig2.m-sad .chr{animation:rxshake .45s ease,sob 1.4s ease-in-out .45s infinite}
+@keyframes rxin{0%{transform:scale(.6) translateY(10px)}60%{transform:scale(1.2,.88)}100%{transform:none}}
+@keyframes rxshake{20%{transform:translateX(-7px) rotate(-7deg)}40%{transform:translateX(7px) rotate(7deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(3px)}}
+.cfx i{animation:spark .8s ease-out var(--d) both}
+@keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-46px) scale(1.1)}}
+.cfx.sad i{animation:drip 1.1s ease-in .1s infinite}
+@keyframes drip{0%{opacity:0;transform:translateY(-4px)}20%{opacity:1}100%{opacity:0;transform:translateY(18px)}}
+.cfx.sad b{animation:gloom 1.6s ease-in-out infinite}
+@keyframes gloom{0%,100%{opacity:.85;transform:translateX(-50%) translateY(0)}50%{opacity:.85;transform:translateX(-50%) translateY(-4px)}}
+.mf .cfx.sad b{display:none}
+#ov .fig2,#bov .fig2,#cov .fig2,#e-duo .fig2{animation:figin .55s cubic-bezier(.3,1.5,.5,1) both}
+#ov .fig2+.fig2,#bov .fig2+.fig2,#cov .fig2+.fig2,#e-duo .fig2+.fig2{animation-delay:.15s}
+@keyframes figin{from{opacity:0;transform:scale(.3) translateY(30px)}}
+#ov .fig2.m-happy .chw::before,#bov .fig2.m-happy .chw::before,#cov .fig2.m-happy .chw::before,#e-duo .fig2.m-happy .chw::before{content:"";position:absolute;left:50%;top:50%;width:170%;height:170%;margin:-85% 0 0 -85%;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,64,.75) 0 12deg,rgba(255,214,64,0) 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);z-index:-1;animation:rays 6s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+#ov .fig2.m-happy .chw::after,#bov .fig2.m-happy .chw::after,#cov .fig2.m-happy .chw::after,#e-duo .fig2.m-happy .chw::after{content:"👑";position:absolute;left:50%;top:-2px;font-size:28px;line-height:1;transform:translateX(-50%) rotate(-12deg);animation:crown .6s cubic-bezier(.3,1.7,.5,1) .5s both}
+@keyframes crown{from{opacity:0;transform:translateX(-50%) translateY(-30px) rotate(-40deg)}}
+}
+.fig2 .chw{isolation:isolate}
+#ov .fig2.m-sad .chr,#bov .fig2.m-sad .chr,#cov .fig2.m-sad .chr,#e-duo .fig2.m-sad .chr{filter:saturate(.45) brightness(.92)}
+
 .arena{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px}
 .side{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:800;width:42%}
 .side:last-child .mf{flex-direction:row-reverse}
@@ -180,7 +212,10 @@ h1,.lead,.gtitle,.status,.small,#e-wait{text-shadow:0 0 6px #fff,0 0 2px #fff}
 #cov{position:fixed;inset:0;z-index:40;overflow:auto;padding:40px 16px;justify-content:flex-start}
 #s-cards.on{animation:fadeIn .28s ease-out}@keyframes fadeIn{from{opacity:0}}
 .rlist{width:100%;max-width:380px}.rrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.25)}
-.rrow .chr{width:52px;height:52px;flex:none;overflow:visible}.rl{font-weight:800;color:var(--bg);min-width:5em}.rn{font-weight:800}
+.rrow .chr{width:52px;height:52px;flex:none;overflow:visible}.rrow .cfx.sad b{display:none}
+.rrow.r1 .rl{color:#ffd23f}
+@media (prefers-reduced-motion:no-preference){.rrow{animation:rowin .45s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*.12s)}@keyframes rowin{from{opacity:0;transform:translateX(-40px)}}
+.rrow.r1 .chw::after{content:"👑";position:absolute;left:50%;top:-14px;font-size:20px;line-height:1;transform:translateX(-50%) rotate(-12deg)}}.rl{font-weight:800;color:var(--bg);min-width:5em}.rn{font-weight:800}
 .cov .btn{max-width:380px}
 #bov{position:fixed;inset:0;z-index:40;overflow:auto;padding:40px 16px;justify-content:flex-start}
 #s-board.on{animation:fadeIn .28s ease-out}
@@ -574,16 +609,17 @@ const chName=id=>t('ch_'+(CHARS.includes(id)?id:'garuda'));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function fig(id,mood,label){
   const line=mood==='happy'?pick(tl('winL')):mood==='sad'?pick(tl('loseL')):pick(tl('drawL'));
-  return `<div class="fig2 m-${mood}"><div class="bubble">${line}</div>${charSVG(id,mood)}<div class="cname">${chName(id)}<br><small>${label}</small></div></div>`;
+  return `<div class="fig2 m-${mood}"><div class="bubble">${line}</div><span class="chw">${charSVG(id,mood)}${fxHtml(mood)}</span><div class="cname">${chName(id)}<br><small>${label}</small></div></div>`;
 }
 function duo(myMood,oppMood){return fig(MYCH,myMood,t('you'))+fig(S.oppCh||'garuda',oppMood,oppName())}
 
+function fxHtml(m){if(m==='happy')return `<span class="cfx">${['✦','★','✦','✧'].map((c,i)=>`<i style="--a:${-60+i*40}deg;--d:${i*.06}s">${c}</i>`).join('')}</span>`;if(m==='sad')return '<span class="cfx sad"><i>💧</i><b>☁️</b></span>';return ''}
 const MT={me:0,opp:0};let rxLast=0;
 function setMood(side,mood,line){
   const el=$(side==='me'?'#pm':'#po');if(!el)return;
   const id=side==='me'?MYCH:(S.oppCh||'garuda');
   el.className='mf m-'+mood;
-  el.innerHTML=`${charSVG(id,mood)}<div class="mfb">${line||''}</div>`;
+  el.innerHTML=`<span class="chw">${charSVG(id,mood)}${fxHtml(mood)}</span><div class="mfb">${line||''}</div>`;
   clearTimeout(MT[side]);
   if(mood!=='normal')MT[side]=setTimeout(()=>setMood(side,'normal',''),900);
 }
@@ -1655,7 +1691,7 @@ const C=(()=>{
     const ov=$('#cov');
     if(v.over&&v.res){
       const rows=v.res.map((i,k)=>{const s=v.seats[i];const label=s.st&&s.st.startsWith('rk_')?t(s.st):t('cRankN',k+1);const extra=v.game==='poker'?' '+t('pkChips',s.chips):'';
-        return `<div class="rrow">${charSVG(s.ch,k===0?'happy':k===v.res.length-1?'sad':'normal')}<span class="rl">${esc(label)}</span><span class="rn">${esc(nameOf(v,i))}${esc(extra)}</span></div>`}).join('');
+        const md=k===0?'happy':k===v.res.length-1?'sad':'normal';return `<div class="rrow m-${md}${k===0?' r1':''}" style="--i:${k}"><span class="chw">${charSVG(s.ch,md)}${fxHtml(md)}</span><span class="rl">${esc(label)}</span><span class="rn">${esc(nameOf(v,i))}${esc(extra)}</span></div>`}).join('');
       const can=S.role!=='guest';
       ov.innerHTML=`<div class="verdict">${t('cResult')}</div><div class="rlist">${rows}</div>${can?`<button class="btn" id="cagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`}${lobbyBtn()}<button class="btn ghost" id="chome">${t('home')}</button>`;
       if(!ov.classList.contains('on')){ov.classList.add('on');const iw=v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}
@@ -2297,7 +2333,7 @@ const B=(()=>{
       const can=S.role!=='guest';
       if(v.game==='connect4'){ov.classList.remove('on');$('#blog').textContent=head;$('#bacts').innerHTML=(can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status">${t('cWaitHost')}</p>`)+lobbyBtn()+`<button class="btn ghost" id="bhome">${t('home')}</button>`;
         if(ov.dataset.c4!==String(v.id)){ov.dataset.c4=String(v.id);const iw=!v.draw&&v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}return}
-      ov.innerHTML=`<div class="verdict">${esc(head)}</div><p class="status" style="color:#fff">${esc(sub)}</p><div class="duo">${[me,op].map(i=>`<div class="fig2 m-${v.draw?'normal':v.res[0]===i?'happy':'sad'}">${charSVG(v.seats[i].ch,v.draw?'normal':v.res[0]===i?'happy':'sad')}<div class="cname">${esc(nameOf(v,i))}</div></div>`).join('')}</div>${can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status" style="color:#fff">${t('cWaitHost')}</p>`}${lobbyBtn()}<button class="btn ghost" id="bhome">${t('home')}</button>`;
+      ov.innerHTML=`<div class="verdict">${esc(head)}</div><p class="status" style="color:#fff">${esc(sub)}</p><div class="duo">${[me,op].map(i=>`<div class="fig2 m-${v.draw?'normal':v.res[0]===i?'happy':'sad'}"><span class="chw">${charSVG(v.seats[i].ch,v.draw?'normal':v.res[0]===i?'happy':'sad')}${fxHtml(v.draw?'normal':v.res[0]===i?'happy':'sad')}</span><div class="cname">${esc(nameOf(v,i))}</div></div>`).join('')}</div>${can?`<button class="btn" id="bagain">${t('again')}</button>`:`<p class="status" style="color:#fff">${t('cWaitHost')}</p>`}${lobbyBtn()}<button class="btn ghost" id="bhome">${t('home')}</button>`;
       if(!ov.classList.contains('on')){ov.classList.add('on');const iw=!v.draw&&v.res[0]===me;SND.fx(iw?'champ':'sad');if(iw)confetti(110)}
     }else ov.classList.remove('on');
   }
