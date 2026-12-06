@@ -22,4 +22,6 @@ rep("$('#b-again').onclick=()=>{if(S.role==='solo'||(S.role==='host'&&S.conn&&S.
   "$('#b-again').onclick=async()=>{if(S.role==='solo'){await Ads.inter();newMatch()}else if(S.role==='host'&&S.conn&&S.conn.open)newMatch()};");
 rep('applyLang();\nsetScene(', 'Ads.init();\napplyLang();\nsetScene(');
 fs.writeFileSync(path.join(app, 'www', 'index.html'), s);
+fs.rmSync(path.join(app, 'www', 'img'), { recursive: true, force: true });
+fs.cpSync(path.join(app, '..', 'img'), path.join(app, 'www', 'img'), { recursive: true });
 console.log('app/www/index.html を作りました');
