@@ -1,0 +1,32 @@
+name: BGMを取り込む
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/audio-sources.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpegを入れる
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: ダウンロードして音声だけにする
+        run: |
+          mkdir -p audio/src
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            curl -sSL --fail -o "/tmp/$name.mp4" "$url"
+            ffmpeg -hide_banner -loglevel error -y -i "/tmp/$name.mp4" -vn -c:a copy "audio/src/$name.m4a"
+            ls -la "audio/src/$name.m4a"
+          done < tools/audio-sources.txt
+      - name: 保存する
+        run: |
+          git rm -q tools/audio-sources.txt
+          git add audio/src
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Geminiで作ったBGMの元データを取り込み"
+          git push
