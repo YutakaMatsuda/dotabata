@@ -24,4 +24,6 @@ rep('applyLang();\nsetScene(', 'Ads.init();\napplyLang();\nsetScene(');
 fs.writeFileSync(path.join(app, 'www', 'index.html'), s);
 fs.rmSync(path.join(app, 'www', 'img'), { recursive: true, force: true });
 fs.cpSync(path.join(app, '..', 'img'), path.join(app, 'www', 'img'), { recursive: true });
+fs.rmSync(path.join(app, 'www', 'audio'), { recursive: true, force: true });
+fs.cpSync(path.join(app, '..', 'audio'), path.join(app, 'www', 'audio'), { recursive: true });
 console.log('app/www/index.html を作りました');
