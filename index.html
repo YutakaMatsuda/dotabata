@@ -718,7 +718,7 @@ function applyLang(){
   $('#r-oppname').textContent=oppName();
   renderChars();
   board(S.curRound);
-  try{if($('#s-lobby').classList.contains('on')){lobbyHead();if(S.role==='guest')$('#l-guest').textContent=S.lsel?selText(S.lsel):t('lobbyWait')}if($('#s-cards').classList.contains('on'))C.relang();if($('#s-board').classList.contains('on'))B.relang()}catch(e){}
+  try{if($('#s-lobby').classList.contains('on')){lobbyHead();if(S.role==='guest')$('#l-guest').textContent=S.lsel?selText(S.lsel):t('lobbyWait')}if($('#s-cards').classList.contains('on'))C.relang();if($('#s-board').classList.contains('on'))B.relang();if($('#s-game').classList.contains('on'))relangGame();if($('#s-end').classList.contains('on'))endText()}catch(e){}
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('dotabata-lang',LANG)}catch(e){}applyLang()});
 
@@ -1333,12 +1333,20 @@ function onStart(m){
     else{submit(0,r);if(S.role==='solo')later(()=>submit(1,cpu(m.g)),600)}
   });
 }
+const introHTML=g=>`<div class="intro"><div class="gt">${gName(g)}</div><p>${gDesc(g)}</p></div>`;
+// 対戦中に言語を切り替えたとき、進行を止めずに表示だけ直す（出題中の文は次のゲームから変わる）
+function relangGame(){
+  $('#gname').textContent=gName(S.cur);$('#pmn').textContent=t('you');$('#pon').textContent=oppName();
+  if($('#note').textContent)$('#note').textContent=t('waitRes');
+  if($('#stage .intro'))$('#stage').innerHTML=introHTML(S.cur);
+  if($('#ov').classList.contains('on'))resText(S.last);
+}
 function playGame(g,seed,cb){
   const gen=S.gen,st=$('#stage');
   show('game');setScene(S.curRound%2?'thai':'japan');$('#ov').classList.remove('on');
   st.onpointerdown=null;st.className='stage';
   $('#gname').textContent=gName(g);$('#note').textContent='';arena();
-  st.innerHTML=`<div class="intro"><div class="gt">${gName(g)}</div><p>${gDesc(g)}</p></div>`;
+  st.innerHTML=introHTML(g);
   let n=3;
   later(()=>{
     const tick=()=>{
@@ -1356,33 +1364,43 @@ function playGame(g,seed,cb){
     tick();
   },2800);
 }
-function onResult(m){
-  if(!KEYS.includes(m.g)||!Array.isArray(m.res))return;
+function resText(m){
   const me=meIdx();
-  S.wins=[Number(m.wins[0])||0,Number(m.wins[1])||0];
   $('#verdict').textContent=m.w===-1?t('draw'):m.w===me?t('win'):t('lose');
-  SND.bgm(true);if(!m.over)SND.fx(m.w===-1?'draw':m.w===me?'win':'lose');if(m.w===me&&!m.over)confetti(36);
   const mm=m.w===-1?'normal':m.w===me?'happy':'sad',om=m.w===-1?'normal':m.w===me?'sad':'happy';
   $('#duo').innerHTML=duo(mm,om);
   $('#r-me').textContent=fmt(m.g,m.res[me]);
   $('#r-opp').textContent=fmt(m.g,m.res[1-me]);
   $('#r-oppname').textContent=oppName();
+}
+function onResult(m){
+  if(!KEYS.includes(m.g)||!Array.isArray(m.res))return;
+  const me=meIdx();
+  S.wins=[Number(m.wins[0])||0,Number(m.wins[1])||0];
+  S.last=m;resText(m);
+  SND.bgm(true);if(!m.over)SND.fx(m.w===-1?'draw':m.w===me?'win':'lose');if(m.w===me&&!m.over)confetti(36);
   $('#note').textContent='';
   $('#ov').classList.add('on');
   board(S.curRound);
   later(()=>{$('#ov').classList.remove('on');if(m.over)showEnd()},3600);
 }
-function showEnd(msg){
-  show('end');
-  const me=meIdx(),w=S.wins||[0,0];
-  $('#b-lobby').style.display=!msg&&isOnline()?'block':'none';
-  if(msg){$('#e-duo').innerHTML=duo('sad','normal');$('#e-head').textContent=t('over');$('#e-msg').textContent=msg;$('#b-again').style.display='none';$('#e-wait').textContent='';return}
-  const iw=w[me]>w[1-me];SND.fx(iw?'champ':'sad');if(iw)confetti(110);$('#e-duo').innerHTML=duo(iw?'happy':'sad',iw?'sad':'happy');
+// msg は文言のキー（通信が切れたときなど）
+function endText(){
+  const me=meIdx(),w=S.wins||[0,0],msg=S.endMsg,iw=w[me]>w[1-me];
+  if(msg){$('#e-duo').innerHTML=duo('sad','normal');$('#e-head').textContent=t('over');$('#e-msg').textContent=t(msg);return}
+  $('#e-duo').innerHTML=duo(iw?'happy':'sad',iw?'sad':'happy');
   $('#e-head').textContent=iw?t('youWin'):t('youLose');
   $('#e-msg').textContent=`${t('you')} ${w[me]} - ${w[1-me]} ${oppName()}`;
+  $('#e-wait').textContent=S.role==='guest'?t('guestWait'):'';
+}
+function showEnd(msg){
+  show('end');S.endMsg=msg;endText();
+  const me=meIdx(),w=S.wins||[0,0];
+  $('#b-lobby').style.display=!msg&&isOnline()?'block':'none';
+  if(msg){$('#b-again').style.display='none';$('#e-wait').textContent='';return}
+  const iw=w[me]>w[1-me];SND.fx(iw?'champ':'sad');if(iw)confetti(110);
   const canAgain=S.role!=='guest';
   $('#b-again').style.display=canAgain?'block':'none';
-  $('#e-wait').textContent=canAgain?'':t('guestWait');
 }
 
 
@@ -2480,7 +2498,7 @@ function bind(c){
     if(S.role==='host'){if(d.t==='cact'){C.act(1,d.a);return}if(d.t==='bact'){B.act(1,d.a);return}if(d.t==='res'&&d.round===S.round+1)submit(1,d.r)}
     else if(S.role==='guest'){if(d.t==='cv'){C.render(d.v);return}if(d.t==='bv'){B.render(d.v);return}if(d.t==='start')onStart(d);else if(d.t==='result')onResult(d)}
   });
-  c.on('close',()=>{if(S.conn===c&&!S.leaving){S.gen++;S.conn=null;showEnd(t('disc'))}});
+  c.on('close',()=>{if(S.conn===c&&!S.leaving){S.gen++;S.conn=null;showEnd('disc')}});
 }
 const PEER_OPT={host:'0.peerjs.com',port:443,secure:true,path:'/',pingInterval:4000};
 let PEER_TRY=0,LASTCODE='';
