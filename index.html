@@ -413,6 +413,17 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
 .mole img.spr{width:124%;max-width:none;height:118%;margin-left:-12%;margin-top:-18%;object-fit:contain;object-position:center bottom}
 .order img.spr{width:64px}.tuk img.spr{width:70%}.tob img.spr{width:62%}.oni img.spr{filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 .fish img.spr{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+
+.gbar{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px}
+.gbar button{font:inherit;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;border:2px solid #1b1b1b;background:#fff;color:#1b1b1b;box-shadow:2px 2px 0 rgba(0,0,0,.3);cursor:pointer}
+.gbar .gb-rule{background:#ffd23f}
+.qov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.qov.on{display:flex}
+.qbox{background:#fffdf4;border:3px solid #1b1b1b;border-radius:16px;box-shadow:6px 6px 0 rgba(0,0,0,.4);padding:16px 18px;max-width:440px;width:100%;max-height:80vh;overflow:auto}
+.qbox h3{margin:0 0 8px;font-size:20px}
+.qrules{margin:0 0 12px;padding-left:1.2em;line-height:1.55;font-size:15px}.qrules li{margin:4px 0}
+.qmsg{font-weight:800;font-size:16px;margin:4px 0 14px;text-align:center}
+.qbtns{display:flex;gap:10px}.qbtns .btn{flex:1}
 </style>
 </head>
 <body>
@@ -490,6 +501,7 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
   </section>
 
   <section class="screen" id="s-game">
+    <div class="gbar"><button class="gb-rule" type="button">？ <span data-i="rulesBtn"></span></button><button class="gb-exit" type="button"></button></div>
     <p class="gtitle" id="gname"></p>
     <div class="arena"><div class="side"><div id="pm" class="mf"></div><span id="pmn"></span></div><b class="vs">VS</b><div class="side"><div id="po" class="mf"></div><span id="pon"></span></div></div>
     <div class="stage" id="stage"></div>
@@ -505,6 +517,7 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
   </section>
 
   <section class="screen" id="s-cards">
+    <div class="gbar"><button class="gb-rule" type="button">？ <span data-i="rulesBtn"></span></button><button class="gb-exit" type="button"></button></div>
     <p class="gtitle" id="cname"></p>
     <div class="seats" id="cseats"></div>
     <div class="ctable" id="ctable"></div>
@@ -516,6 +529,7 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
   </section>
 
   <section class="screen" id="s-board">
+    <div class="gbar"><button class="gb-rule" type="button">？ <span data-i="rulesBtn"></span></button><button class="gb-exit" type="button"></button></div>
     <p class="gtitle" id="bname"></p>
     <div class="bseat" id="bopp"></div>
     <div class="bbody" id="bbody"></div>
@@ -726,7 +740,7 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.datas
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 function shuffle(arr,r=Math.random){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function bgmPick(id){const n=id==='cards'?'cards':id==='board'?'board':id==='game'?(curScene==='japan'?'mini_japan':'mini_thai'):'title_a';SND.track(n)}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));try{bgmPick(id)}catch(e){}window.scrollTo(0,0);if(id!=='game'&&typeof setScene==='function')setScene('title')}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));try{gbarLabels()}catch(e){}try{bgmPick(id)}catch(e){}window.scrollTo(0,0);if(id!=='game'&&typeof setScene==='function')setScene('title')}
 function later(fn,ms){const g=S.gen;setTimeout(()=>{if(g===S.gen)fn()},ms)}
 const meIdx=()=>S.role==='guest'?1:0;
 const oppName=()=>S.role==='solo'?t('cpu'):t('opp');
@@ -2329,6 +2343,7 @@ const B=(()=>{
   function render(v){
     if(!v||!v.seats)return;const prevId=V&&V.id;V=v;
     if(!$('#s-board').classList.contains('on')){show('board');setScene('japan')}
+    $('#s-board').dataset.g=v.game;
     const me=v.me,op=1-me;$('#bname').textContent=t('g_'+v.game);
     let opInfo='',meInfo='',body='',acts='',msg=logText(v);
     if(v.game==='reversi'){
@@ -2560,6 +2575,18 @@ function lobbyBtn(){return isOnline()?`<button class="btn alt tolobby">${t('toLo
 function selText(d){const mn=d.m==='cards'?t('modeCards'):d.m==='board'?t('modeBoard'):t('modeMini');let x=mn;if(d.g)x+='・'+t('g_'+d.g);if(d.m==='cards')x+='・CPU '+t('cpu'+d.c);return t('lobbySel',x)}
 function sendSel(){if(S.role==='host'&&isOnline()&&$('#s-lobby').classList.contains('on'))send({t:'sel',m:MODE,g:MODE==='cards'?CGAME:MODE==='board'?BGAME:'',c:CCPU})}
 function lobbyHead(){$('#l-duo').innerHTML=duo('happy','happy');$('#l-st').textContent=t('lobbyConn',oppName())}
+const RULES={ja:{"daifugo": ["手札を早くなくした人が勝ち。", "場と同じ枚数で、より強いカードを出す。強さは3が最弱→…→K→A→2、ジョーカーが最強。", "同じマーク3枚以上の連番（階段）も出せる。", "8を出すと場が流れる（8切り）。4枚以上を出すと革命で強さが逆転。", "出せない・出さないときはパス。全員パスで場が流れ、最後に出した人から再開。"], "babanuki": ["同じ数字の2枚がそろったら捨てる。", "順番に隣の人の手札から1枚引く。", "手札がなくなった人から上がり。最後にジョーカー（ババ）を持っていた人が負け。"], "poker": ["テキサスホールデム（リミット）。手札2枚と場の共通カード5枚で、一番強い5枚の役を作る。", "各ラウンドで「チェック／コール」「ベット／レイズ」「フォールド（降りる）」を選ぶ。", "役の強さ：ロイヤルフラッシュ＞ストレートフラッシュ＞フォーカード＞フルハウス＞フラッシュ＞ストレート＞スリーカード＞ツーペア＞ワンペア＞ハイカード。", "決まった回数のハンドを遊び、最後に点（チップ）が一番多い人が勝ち。"], "reversi": ["相手の石を自分の石ではさむと、はさんだ石が自分の色に変わる。", "はさめる場所にしか置けない。置ける場所がないときは自動でパス。", "最後に石が多いほうが勝ち。"], "backgammon": ["サイコロ2個の目の数だけ、自分のコマを進める。ゾロ目は4回動ける。", "相手のコマが1個だけの場所に止まると、そのコマをバー（中央）に飛ばせる。2個以上ある場所には止まれない。", "バーにコマがあるときは、まずそれを盤に戻す。", "全部のコマを自分の陣地に集めたら、盤の外へ出せる。先に15個全部出したほうが勝ち。"], "shanghai": ["同じ絵の牌を2枚ずつ選んで消す。", "選べるのは、上に何も乗っておらず、左か右の端が空いている牌だけ。", "2人は同じ並びで同時に競争。先に全部消したほうが勝ち。"], "mancala": ["自分の穴（下の段）を1つ選ぶと、中の種を反時計回りに1粒ずつまく。", "最後の1粒が自分の倉に入ると、もう1回。", "最後の1粒が自分側の空の穴に入ると、向かいの相手の種を横取りできる。", "どちらかの穴が空になったら終了。倉の種が多いほうが勝ち。"], "morris": ["交互に9個ずつコマを置き、置き終わったら線に沿って隣へ動かす。", "直線に3つ並べる（ミル）と、相手のコマを1つ取れる。", "相手のコマを2個まで減らすか、動けなくしたら勝ち。", "自分のコマが3個になると、どこへでも飛べる。"], "gomoku": ["交互に石を置き、縦・横・斜めのどれかに5つ並べたら勝ち。"], "makruk": ["タイの将棋（チェスの仲間）。相手の王（クン）を詰ませたら勝ち。", "王（クン）：周り1マス。臣（メット）：斜め1マス。象（コーン）：前と斜め1マス。", "馬（マー）：チェスのナイトと同じ。船（ルア）：縦横にどこまでも。", "兵（ビア）：前に1マス、取るときは斜め前。6段目に進むと臣に成る。"], "minishogi": ["5×5マスの将棋。相手の玉を詰ませたら勝ち。", "駒の動きは本将棋と同じ。相手の陣地（一番奥の段）に入ると自動で成る。", "取った駒は自分の駒として好きな空きマスに打てる。", "二歩と、歩を打って詰ませる「打ち歩詰め」は反則。"], "dots": ["点と点の間に1本ずつ線を引く。", "四角の4辺目を引いて囲むと、そのマスが自分のものになり、もう1回引ける。", "全部の線を引き終えたとき、マスが多いほうが勝ち。"], "connect4": ["列をタップすると、コマが一番下まで落ちる。", "縦・横・斜めのどれかに4つ並べたら勝ち。", "盤が埋まったら引き分け。"]},th:{"daifugo": ["ใครทิ้งไพ่ในมือหมดก่อนชนะ", "ลงไพ่จำนวนใบเท่ากับบนกองแต่ต้องแรงกว่า ลำดับ: 3 อ่อนสุด →…→ K → A → 2 และโจ๊กเกอร์แรงที่สุด", "ลงไพ่เรียงดอกเดียวกัน 3 ใบขึ้นไป (บันได) ได้", "ลง 8 แล้วตัดกองทันที (ตัด 8) ลง 4 ใบขึ้นไปจะเกิด “ปฏิวัติ” ความแรงกลับด้าน", "ถ้าไม่ลงให้กดผ่าน ทุกคนผ่านแล้วกองจะถูกล้าง คนที่ลงล่าสุดเริ่มใหม่"], "babanuki": ["ไพ่เลขเดียวกันครบคู่ให้ทิ้ง", "ผลัดกันจั่วไพ่ 1 ใบจากมือของคนข้าง ๆ", "ไพ่หมดมือก่อนชนะ คนที่เหลือโจ๊กเกอร์คนสุดท้ายแพ้"], "poker": ["เท็กซัสโฮลเด็ม (ลิมิต) ใช้ไพ่ในมือ 2 ใบกับไพ่กลาง 5 ใบ ทำมือที่ดีที่สุด 5 ใบ", "แต่ละรอบเลือก “เช็ค/คอล” “เบท/เรส” หรือ “หมอบ”", "ลำดับมือ: รอยัลฟลัช > สเตรทฟลัช > โฟร์การ์ด > ฟูลเฮาส์ > ฟลัช > สเตรท > ตอง > สองคู่ > หนึ่งคู่ > ไพ่สูง", "เล่นตามจำนวนรอบที่กำหนด จบแล้วใครมีแต้ม (ชิป) มากที่สุดชนะ"], "reversi": ["วางหมากให้หนีบหมากของคู่แข่ง หมากที่ถูกหนีบจะกลายเป็นสีเรา", "วางได้เฉพาะช่องที่หนีบได้ ถ้าไม่มีที่วางจะผ่านอัตโนมัติ", "จบเกม ใครมีหมากมากกว่าชนะ"], "backgammon": ["เดินหมากตามแต้มลูกเต๋า 2 ลูก ถ้าออกเลขคู่เดินได้ 4 ครั้ง", "หยุดบนช่องที่คู่แข่งมีหมากตัวเดียว จะส่งหมากนั้นไปที่บาร์ (ตรงกลาง) ช่องที่มี 2 ตัวขึ้นไปหยุดไม่ได้", "ถ้ามีหมากอยู่ที่บาร์ ต้องนำกลับเข้ากระดานก่อน", "รวมหมากทั้งหมดในบ้านแล้วนำออกนอกกระดานได้ ใครเอาออกครบ 15 ตัวก่อนชนะ"], "shanghai": ["เลือกไพ่รูปเดียวกันทีละ 2 ใบเพื่อเก็บ", "เลือกได้เฉพาะไพ่ที่ไม่มีไพ่ทับและขอบซ้ายหรือขวาว่าง", "ทั้งสองคนแข่งกันบนกระดานแบบเดียวกัน ใครเก็บหมดก่อนชนะ"], "mancala": ["เลือกหลุมของคุณ (แถวล่าง) แล้วหว่านเมล็ดทีละเม็ดทวนเข็มนาฬิกา", "ถ้าเม็ดสุดท้ายลงยุ้งของคุณ เล่นต่ออีกครั้ง", "ถ้าเม็ดสุดท้ายลงหลุมว่างฝั่งคุณ จะได้เมล็ดของคู่แข่งฝั่งตรงข้าม", "หลุมฝั่งใดฝั่งหนึ่งว่างหมดจบเกม เมล็ดในยุ้งมากกว่าชนะ"], "morris": ["ผลัดกันวางหมากคนละ 9 ตัว วางครบแล้วเดินไปช่องข้างเคียงตามเส้น", "เรียง 3 ตัวเป็นเส้นตรง (มิลล์) แล้วเก็บหมากคู่แข่งได้ 1 ตัว", "ทำให้คู่แข่งเหลือ 2 ตัวหรือเดินไม่ได้ ชนะ", "เมื่อเหลือ 3 ตัว หมากของเราบินไปช่องไหนก็ได้"], "gomoku": ["ผลัดกันวางหมาก เรียง 5 ตัวในแนวตั้ง แนวนอน หรือแนวทแยง ชนะ"], "makruk": ["หมากรุกไทย รุกจนขุนของคู่แข่งหนีไม่ได้ชนะ", "ขุน: เดิน 1 ช่องรอบตัว  เม็ด: ทแยง 1 ช่อง  โคน: หน้าและทแยง 1 ช่อง", "ม้า: เดินแบบม้าหมากรุกสากล  เรือ: เดินตรงได้ไกล", "เบี้ย: เดินหน้า 1 ช่อง กินทแยงหน้า ถึงแถวที่ 6 จะหงายเป็นเม็ด"], "minishogi": ["โชงิกระดาน 5×5 รุกจนคิงของคู่แข่งหนีไม่ได้ชนะ", "หมากเดินแบบโชงิปกติ เข้าแถวในสุดของคู่แข่งจะเลื่อนขั้นอัตโนมัติ", "หมากที่กินได้ วางลงช่องว่างเป็นหมากของเราได้", "ห้ามมีเบี้ยสองตัวในแถวเดียวกัน และห้ามวางเบี้ยเพื่อรุกจน"], "dots": ["ผลัดกันลากเส้นระหว่างจุดทีละเส้น", "ลากเส้นที่ 4 ปิดกล่องได้ กล่องเป็นของเรา และได้ลากต่ออีกครั้ง", "ลากครบทุกเส้นแล้ว ใครมีกล่องมากกว่าชนะ"], "connect4": ["แตะแถวเพื่อหย่อนหมากลงล่างสุด", "เรียง 4 ตัวในแนวตั้ง แนวนอน หรือแนวทแยง ชนะ", "กระดานเต็มเสมอ"]}};
+function curGame(){const on=document.querySelector('.screen.on');if(!on)return null;if(on.id==='s-game')return {k:S.cur,mini:true};const g=on.dataset.g;return g?{k:g,mini:false}:null}
+function popup(html){let o=$('#qov');if(!o){o=document.createElement('div');o.id='qov';o.className='qov';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.q-close'))o.classList.remove('on')})}o.innerHTML=`<div class="qbox">${html}</div>`;o.classList.add('on');return o}
+function showRules(){const g=curGame();if(!g||!g.k)return;const nm=g.mini?gName(g.k):t('g_'+g.k);
+  const lines=g.mini?[t('d_'+g.k),t('rMini')]:((RULES[LANG]||RULES.ja)[g.k]||[]);
+  popup(`<h3>${nm}</h3><ul class="qrules">${lines.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn q-close" type="button">${t('close')}</button>`)}
+function askExit(){const on=isOnline();popup(`<p class="qmsg">${t(on?'exitQL':'exitQT')}</p><div class="qbtns"><button class="btn alt" type="button" id="q-yes">${t('yes')}</button><button class="btn ghost q-close" type="button">${t('no')}</button></div>`);
+  $('#q-yes').onclick=()=>{$('#qov').classList.remove('on');if(isOnline()){send({t:'lobby'});goLobby()}else home()}}
+function gbarLabels(){document.querySelectorAll('.gb-exit').forEach(b=>b.textContent='✕ '+t(isOnline()?'toLobby':'home'))}
+document.addEventListener('click',e=>{if(e.target.closest('.gb-rule'))showRules();else if(e.target.closest('.gb-exit'))askExit()});
+Object.assign(TX.ja,{rulesBtn:'ルール',close:'閉じる',yes:'はい',no:'いいえ',exitQL:'ゲームをやめて、2人ともロビーに戻りますか？',exitQT:'ゲームをやめて、タイトルに戻りますか？',rMini:'3勝したほうが勝ち。2人とも同じ問題に挑戦し、結果がよかったほうがそのラウンドの勝ち。'});
+Object.assign(TX.th,{rulesBtn:'กติกา',close:'ปิด',yes:'ใช่',no:'ไม่',exitQL:'เลิกเกมนี้แล้วกลับไปล็อบบี้ทั้งสองคนไหม?',exitQT:'เลิกเกมนี้แล้วกลับหน้าแรกไหม?',rMini:'ชนะ 3 รอบก่อนชนะ ทั้งสองคนเล่นโจทย์เดียวกัน ใครผลดีกว่าชนะรอบนั้น'});
 function goLobby(){
   if(!isOnline()){home();return}
   S.gen++;try{B.stop()}catch(e){}
