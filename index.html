@@ -308,7 +308,7 @@ html[lang=th] .mkp{font-size:clamp(9px,2.7vw,13px)}
 .hand>span:first-child{background:#fff;border:2px solid #1b1b1b;border-radius:999px;padding:0 8px}
 .hp{min-height:44px;min-width:48px;border:2px solid #1b1b1b;border-radius:8px;background:#f7e3b5;font-size:20px;font-weight:800;font-family:serif;color:#1b1b1b}.hp.on{background:#ffd23f}.hp:disabled{opacity:.75}
 .db{display:block;width:100%;max-width:380px;margin:0 auto;background:#fffdf4;border:3px solid #1b1b1b;border-radius:14px;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
-.db .hit{stroke:transparent;stroke-width:18;stroke-linecap:round}.db .vis{stroke:#e8dcc0;stroke-width:4;stroke-linecap:round}
+.db .hit{fill:transparent;stroke:none;pointer-events:all}.db .dot2{pointer-events:none}.db .bx{pointer-events:none}.db .vis{stroke:#e8dcc0;stroke-width:4;stroke-linecap:round}
 .db .ln.can .vis{stroke:#d9ccaa;stroke-dasharray:3 4}.db .ln.on .vis{stroke-width:6;stroke-dasharray:none}.db .ln.pm .vis{stroke:#13a89e}.db .ln.po .vis{stroke:#c8332f}.db .ln.last .vis{stroke-width:8}
 .db .bx.m{fill:rgba(19,168,158,.35)}.db .bx.o{fill:rgba(200,51,47,.3)}.dot2{fill:#1b1b1b}
 .c4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px;margin:0 auto;background:#1f6fe0;border:3px solid #1b1b1b;border-radius:14px;padding:6px;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
@@ -395,6 +395,7 @@ img.chr{object-fit:contain;-webkit-user-drag:none;user-select:none}.sil img{widt
 .mm{filter:drop-shadow(6px 6px 0 rgba(0,0,0,.35))}.mm rect{fill:#e2b56d}.mm line{stroke:#6b4120}
 .mm .s1 .pc2{fill:#1b1b1b}.mm .s2 .pc2{fill:#fbfbf4}
 .gm{background:var(--woodL);border-color:#5a341c}
+.gm{aspect-ratio:auto;grid-template-rows:none}.gm .gc{aspect-ratio:1;min-width:0;min-height:0}.gm .gc>.disc{position:absolute;left:7%;top:7%;width:86%;height:86%;margin:0}.gm .gc.last::after{left:38%;top:38%;z-index:1}
 .gc .disc{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 0 1px #000}.gc .disc.d2{box-shadow:0 2px 0 rgba(0,0,0,.3),0 0 0 1px #6b6b6b}
 .chess{border-color:#2b1708;border-width:6px;background:var(--woodD)}
 .sq{background:var(--woodL)}
@@ -2394,7 +2395,7 @@ const B=(()=>{
       const myT=!v.over&&v.turn===me,SZ=36,P=12,W=P*2+SZ*DBN,H=DBN*(DBN+1);let svg='';
       v.boxes.forEach((o,k)=>{if(o<0)return;const r=(k/DBN)|0,c=k%DBN;svg+=`<rect x="${P+c*SZ+3}" y="${P+r*SZ+3}" width="${SZ-6}" height="${SZ-6}" rx="5" class="bx ${o===me?'m':'o'}"/>`});
       for(let i=0;i<DBL;i++){let x1,y1,x2,y2;if(i<H){const r=(i/DBN)|0,c=i%DBN;x1=P+c*SZ;y1=P+r*SZ;x2=x1+SZ;y2=y1}else{const j=i-H,r=(j/(DBN+1))|0,c=j%(DBN+1);x1=P+c*SZ;y1=P+r*SZ;x2=x1;y2=y1+SZ}
-        const d=v.lines[i];svg+=`<g class="ln${d?' on '+(d-1===me?'pm':'po'):''}${v.last===i?' last':''}${myT&&!d?' can':''}" data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="vis"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="hit"/></g>`}
+        const d=v.lines[i];svg+=`<g class="ln${d?' on '+(d-1===me?'pm':'po'):''}${v.last===i?' last':''}${myT&&!d?' can':''}" data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="vis"/><polygon points="${y1===y2?`${x1},${y1} ${(x1+x2)/2},${y1-SZ/2} ${x2},${y2} ${(x1+x2)/2},${y1+SZ/2}`:`${x1},${y1} ${x1+SZ/2},${(y1+y2)/2} ${x2},${y2} ${x1-SZ/2},${(y1+y2)/2}`}" class="hit"/></g>`}
       for(let r=0;r<=DBN;r++)for(let c=0;c<=DBN;c++)svg+=`<circle cx="${P+c*SZ}" cy="${P+r*SZ}" r="4.5" class="dot2"/>`;
       const sc=o=>v.boxes.filter(x=>x===o).length;opInfo=t('dbScore',sc(op));meInfo=t('dbScore',sc(me));
       body=`<p class="hint">${t('dbHow')}</p><svg class="db" viewBox="0 0 ${W} ${W}">${svg}</svg>`;
