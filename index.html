@@ -424,6 +424,8 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
 .qrules{margin:0 0 12px;padding-left:1.2em;line-height:1.55;font-size:15px}.qrules li{margin:4px 0}
 .qmsg{font-weight:800;font-size:16px;margin:4px 0 14px;text-align:center}
 .qbtns{display:flex;gap:10px}.qbtns .btn{flex:1}
+.tfoot{text-align:center;margin:18px 0 8px;display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+.tfoot a,.tfoot button{font:inherit;font-size:13px;font-weight:700;color:#1b1b1b;background:rgba(255,255,255,.85);border:1.5px solid #1b1b1b;border-radius:999px;padding:4px 12px;text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
@@ -475,6 +477,7 @@ img.spr{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:
       <h2 data-i="games"></h2>
       <ul class="list" id="glist"></ul>
     </div>
+    <p class="tfoot"><a id="a-privacy" href="https://yutakamatsuda.github.io/dotabata/privacy/" target="_blank" rel="noopener" data-i="privacy"></a><button type="button" id="b-adpriv" hidden data-i="adSettings"></button></p>
   </section>
 
   <section class="screen" id="s-wait">
@@ -2585,6 +2588,7 @@ function askExit(){const on=isOnline();popup(`<p class="qmsg">${t(on?'exitQL':'e
   $('#q-yes').onclick=()=>{$('#qov').classList.remove('on');if(isOnline()){send({t:'lobby'});goLobby()}else home()}}
 function gbarLabels(){document.querySelectorAll('.gb-exit').forEach(b=>b.textContent='✕ '+t(isOnline()?'toLobby':'home'))}
 document.addEventListener('click',e=>{if(e.target.closest('.gb-rule'))showRules();else if(e.target.closest('.gb-exit'))askExit()});
+Object.assign(TX.ja,{privacy:'プライバシーポリシー',adSettings:'広告の設定'});Object.assign(TX.th,{privacy:'นโยบายความเป็นส่วนตัว',adSettings:'ตั้งค่าโฆษณา'});
 Object.assign(TX.ja,{rulesBtn:'ルール',close:'閉じる',yes:'はい',no:'いいえ',exitQL:'ゲームをやめて、2人ともロビーに戻りますか？',exitQT:'ゲームをやめて、タイトルに戻りますか？',rMini:'3勝したほうが勝ち。2人とも同じ問題に挑戦し、結果がよかったほうがそのラウンドの勝ち。'});
 Object.assign(TX.th,{rulesBtn:'กติกา',close:'ปิด',yes:'ใช่',no:'ไม่',exitQL:'เลิกเกมนี้แล้วกลับไปล็อบบี้ทั้งสองคนไหม?',exitQT:'เลิกเกมนี้แล้วกลับหน้าแรกไหม?',rMini:'ชนะ 3 รอบก่อนชนะ ทั้งสองคนเล่นโจทย์เดียวกัน ใครผลดีกว่าชนะรอบนั้น'});
 function goLobby(){

@@ -3,7 +3,16 @@ const Ads=(()=>{
   const C=window.AD_CONFIG||{};let P=null,ready=false,bannerOn=false,bannerMade=false,interReady=false,lastInter=0;
   try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&window.capacitorStripe&&C.banner)P=window.capacitorStripe.AdMob}catch(e){}
   const prep=async()=>{if(!ready)return;try{await P.prepareInterstitial({adId:C.inter,isTesting:!!C.test});interReady=true}catch(e){interReady=false}};
-  const init=async()=>{if(!P)return;try{await P.initialize({});ready=true;prep();banner(document.querySelector('#s-title').classList.contains('on'))}catch(e){}};
+  const consent=async()=>{
+    try{
+      const ci=await P.requestConsentInfo({});
+      if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await P.showConsentForm();
+      const again=await P.requestConsentInfo({});
+      const b=document.getElementById('b-adpriv');
+      if(b&&again&&again.privacyOptionsRequirementStatus==='REQUIRED'){b.hidden=false;b.onclick=()=>P.showPrivacyOptionsForm().catch(()=>{})}
+    }catch(e){}
+  };
+  const init=async()=>{if(!P)return;try{await P.initialize({});await consent();ready=true;prep();banner(document.querySelector('#s-title').classList.contains('on'))}catch(e){}};
   const banner=async on=>{
     if(!ready||on===bannerOn)return;bannerOn=on;document.body.classList.toggle('adpad',on);
     try{
